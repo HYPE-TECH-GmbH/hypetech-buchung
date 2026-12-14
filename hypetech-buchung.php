@@ -71,6 +71,7 @@ add_action(
 		require_once __DIR__ . '/includes/mails.php';
 		require_once __DIR__ . '/includes/links.php';
 		require_once __DIR__ . '/includes/cron.php';
+		require_once __DIR__ . '/includes/block.php';
 		require_once __DIR__ . '/includes/admin.php';
 		require_once __DIR__ . '/includes/import.php';
 	},

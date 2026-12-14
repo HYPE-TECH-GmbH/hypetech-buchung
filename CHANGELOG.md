@@ -7,3 +7,4 @@
 - Buchungen anlegen mit Doppelbuchungsschutz, Status-Übergänge, Umbuchen, Protokoll, Kunden- und Betreiber-Tokens; Schema 2 (Index `token_hash`) (Teil 4).
 - REST `hypetech-buchung/v1`: Katalog, Verfügbarkeit, Preis, Anfrage, Kunden- und Betreiberlinks mit Honeypot, Zeit-Token, Rate-Limit, Cache (Teil 5).
 - Mails DE/EN mit Kalenderdatei, Seiten hinter den Mail-Links, stündlicher Cron (Erinnerungen, Verfallen, Erledigt, Anonymisierung), Status-Felder `mail_fehler` und `cron`; Kundenlinks jetzt signiert (Teil 6).
+- Block `hypetech/buchung`: Monatskalender mit frei/knapp/ausgebucht, Dauer und Startzeit, Kontakt, Zusammenfassung mit Preis, Anfrage ohne Neuladen; Tastatur und Screenreader, mobil zuerst, DE/EN; Anfrage-Antwort enthält den Kundenlink (Teil 7).

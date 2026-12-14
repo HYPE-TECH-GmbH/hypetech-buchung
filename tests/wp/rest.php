@@ -84,6 +84,7 @@ list( $s, $h ) = rufe( 'POST', '/anfrage', array( 'website' => 'spam' ) + $anfra
 pruefe( array( $s, isset( $h['token'] ) ), array( 201, false ), 'Honeypot: scheinbar ok, nichts angelegt' );
 list( $s, $a ) = rufe( 'POST', '/anfrage', $anfrage );
 pruefe( array( $s, $a['status'] ?? '', (bool) preg_match( '/^\d+-[0-9a-f]{32}$/', $a['token'] ?? '' ), $a['stornierbar'] ?? null, $a['von']['zeit'] ?? '', isset( $a['mail'] ) ), array( 201, 'angefragt', true, true, '10:00', false ), 'Anfrage angelegt, Kundenansicht ohne Mail' );
+pruefe( $a['link'] ?? '', hypetech_buchung_link( 'kunde', $a['token'] ?? '' ), 'Antwort enthält den Kundenlink' );
 $limits_leeren();
 for ( $i = 2; $i <= 4; $i++ ) {
 	rufe( 'POST', '/anfrage', array( 'mail' => "rest-{$i}@example.org" ) + $anfrage );
@@ -121,6 +122,21 @@ pruefe( array( $s, $be['status'], $be['aktionen'] ), array( 200, 'bestaetigt', a
 pruefe( rufe( 'POST', '/betreiber/' . $bt, array( 'aktion' => 'ablehnen' ) )[1]['code'] ?? '', 'status', 'nach Bestätigung nicht mehr ablehnbar' );
 list( $s, $kd ) = rufe( 'POST', '/kunde/' . $a['token'], array( 'aktion' => 'stornieren' ) );
 pruefe( array( $s, $kd['status'], $kd['stornierbar'] ), array( 200, 'storniert', false ), 'Kunde storniert per Link' );
+
+// Block: nur der Rahmen mit REST-Adresse, kein Zeit-Token und keine Verfügbarkeit im HTML (Seiten-Cache).
+$html = render_block( array( 'blockName' => 'hypetech/buchung', 'attrs' => array( 'bootstyp' => 7, 'privacyUrl' => '/ds/' ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+pruefe(
+	array(
+		str_contains( $html, 'data-rest="' . esc_attr( esc_url_raw( rest_url( 'hypetech-buchung/v1/' ) ) ) . '"' ),
+		str_contains( $html, 'data-bootstyp="7"' ),
+		str_contains( $html, 'data-datenschutz="' . esc_attr( home_url( '/ds/' ) ) . '"' ),
+		str_contains( $html, 'htb__ohne-js' ),
+		(bool) preg_match( '/\d{10}\.[0-9a-f]{20}/', $html ),
+	),
+	array( true, true, true, true, false ),
+	'Block-Ausgabe'
+);
+pruefe( wp_script_is( 'hypetech-buchung-view-script', 'enqueued' ), true, 'Block lädt view.js' );
 
 // Aufräumen.
 $ids = array_map( 'intval', $wpdb->get_col( "SELECT id FROM `{$tb}` WHERE mail LIKE 'rest-%@example.org'" ) );
