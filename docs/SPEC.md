@@ -100,9 +100,9 @@ Ereignisse: Anfrage eingegangen (Kunde, Betreiber), bestätigt, abgelehnt, verfa
 
 ## 8. Frontend
 
-Block **`hypetech/buchung`** (Plain-JS ohne Build, wie die Kern-Blöcke), Attribute: `standort`, `bootstyp` (optional vorgewählt). Weitere Blöcke: `hypetech/bootstypen` (Karten mit „Jetzt reservieren“), später `hypetech/verfuegbarkeit` (Kurzübersicht heute/morgen).
+Block **`hypetech/buchung`** (Plain-JS ohne Build, wie die Kern-Blöcke, einmal je Seite), Attribute: `standort`, `bootstyp` (optional vorgewählt), `privacyUrl` (leer = Datenschutzseite von WordPress). Weitere Blöcke: `hypetech/bootstypen` (Karten mit „Jetzt reservieren“), später `hypetech/verfuegbarkeit` (Kurzübersicht heute/morgen).
 
-REST unter `hypetech-buchung/v1`: `GET katalog` (Standorte, Bootstypen, Tarife, Zeit-Token), `GET verfuegbarkeit` (`monat`: Tage mit frei/knapp/voll/zu/vorbei; `datum`: Startzeiten mit frei ja/nein und Preis; `von`/`bis` bei Mehrtag), `GET preis`, `POST anfrage`, `GET/POST kunde/{token}` (ansehen, stornieren), `GET/POST betreiber/{token}` (ansehen mit Kontaktdaten, bestätigen, ablehnen). Verfügbarkeiten werden 60 s gecacht und bei jeder Buchungsänderung verworfen. Antworten tragen `Cache-Control: no-store` (auch für LiteSpeed). Fehler: `{ ok: false, code, message }`, HTTP 409 bei belegt, 429 bei zu vielen Anfragen. Die Anzahl der Boote wird nie ausgegeben, nur frei ja/nein bzw. knapp.
+REST unter `hypetech-buchung/v1`: `GET katalog` (Standorte, Bootstypen, Tarife, Zeit-Token), `GET verfuegbarkeit` (`monat`: Tage mit frei/knapp/voll/zu/vorbei; `datum`: Startzeiten mit frei ja/nein und Preis; `von`/`bis` bei Mehrtag), `GET preis`, `POST anfrage` (Antwort mit Kundenansicht, `token` und `link`), `GET/POST kunde/{token}` (ansehen, stornieren), `GET/POST betreiber/{token}` (ansehen mit Kontaktdaten, bestätigen, ablehnen). Verfügbarkeiten werden 60 s gecacht und bei jeder Buchungsänderung verworfen. Antworten tragen `Cache-Control: no-store` (auch für LiteSpeed). Fehler: `{ ok: false, code, message }`, HTTP 409 bei belegt, 429 bei zu vielen Anfragen. Die Anzahl der Boote wird nie ausgegeben, nur frei ja/nein bzw. knapp.
 
 Barrierearm (Tastatur, Screenreader-Beschriftungen, kein reiner Farbcode für frei/belegt), mobil zuerst, funktioniert ohne Einwilligung (keine Drittanbieter im Frontend).
 

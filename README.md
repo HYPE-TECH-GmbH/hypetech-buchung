@@ -9,6 +9,7 @@ Stand: Stufe 1 in Arbeit (Plan: [`docs/plans/2026-12-14-stufe-1.md`](docs/plans/
 | Datei | Aufgabe |
 |---|---|
 | `includes/engine/` | Verfügbarkeit, Preise und Ablauf ohne WordPress (Öffnungszeiten, Feiertage, Kandidaten, Puffer, Zuteilung, Preise, Status-Übergänge, Tokens) |
+| `blocks/buchung/` + `includes/block.php` | Block `hypetech/buchung` (Plain-JS): Datum → Uhrzeit/Dauer → Kontakt → Prüfen → Anfrage |
 | `includes/rest.php` | REST `hypetech-buchung/v1`: Katalog, Verfügbarkeit, Preis, Anfrage, Kunden-/Betreiberlinks |
 | `includes/mails.php` | Mailvorlagen DE/EN, Versand, Kalenderdatei |
 | `includes/links.php` | Seiten hinter den Mail-Links (ansehen, stornieren, bestätigen, ablehnen) |
@@ -22,7 +23,7 @@ Stand: Stufe 1 in Arbeit (Plan: [`docs/plans/2026-12-14-stufe-1.md`](docs/plans/
 
 ## Entwickeln
 - Tests: `npm test` (Engine, PHP 8.2 in Docker).
-- In WordPress (Kundenprojekt mit den Testdaten von Konstanz): `npm run wp -- eval-file wp-content/plugins/hypetech-buchung/tests/wp/buchungen.php`. REST: `tests/wp/rest.php`, Mails und Cron: `tests/wp/mails.php` (braucht eine Umgebung ohne Buchungen) genauso. Doppelbuchungsschutz unter Last: `tests/wp/gleichzeitig.php` mehrfach parallel mit `buchen <datum>` starten, danach einmal `auswerten <datum>`.
+- In WordPress (Kundenprojekt mit den Testdaten von Konstanz): `npm run wp -- eval-file wp-content/plugins/hypetech-buchung/tests/wp/buchungen.php`. REST: `tests/wp/rest.php`, Mails und Cron: `tests/wp/mails.php` (braucht eine Umgebung ohne Buchungen) genauso. Doppelbuchungsschutz unter Last: `tests/wp/gleichzeitig.php` mehrfach parallel mit `buchen <datum>` starten, danach einmal `auswerten <datum>`. Block im Browser (legt eine Anfrage an und zieht sie über den Kundenlink zurück, nur lokal): aus dem Kundenprojekt `node ../../hypetech-buchung/tests/browser/block.mjs http://localhost:<port>/<seite>/ [breite]`.
 - Lokal in einem Kundenprojekt: `site.json → buchung` setzen, dann `npm run setup` (hängt das Repo als Geschwisterordner bzw. über `HYPETECH_BUCHUNG_PATH` ein und aktiviert es vor dem Import).
 
 ## Release

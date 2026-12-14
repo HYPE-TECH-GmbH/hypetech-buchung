@@ -1,0 +1,117 @@
+/* HYPE:TECH Buchung – nutzt die Design-Tokens des Themes (theme.json), mobil zuerst.
+ * Status nie nur über Farbe: fett = frei, Punkt = knapp, durchgestrichen = ausgebucht, blass = zu. */
+.htb {
+	--htb-akzent: var(--wp--preset--color--primary, #1d5fa8);
+	--htb-linie: color-mix(in srgb, currentColor 20%, transparent);
+	--htb-flaeche: color-mix(in srgb, currentColor 5%, transparent);
+	--htb-radius: var(--wp--custom--radius--s, 6px);
+	--htb-fehler: #b3261e;
+	max-width: 44rem;
+}
+.htb [hidden] { display: none !important; }
+.htb button { font: inherit; color: inherit; cursor: pointer; }
+.htb button:focus-visible, .htb a:focus-visible, .htb input:focus-visible + label, .htb select:focus-visible, .htb textarea:focus-visible, .htb input[type="text"]:focus-visible, .htb input[type="email"]:focus-visible, .htb input[type="tel"]:focus-visible {
+	outline: 3px solid var(--htb-akzent); outline-offset: 2px;
+}
+.htb__fortschritt { margin: 0 0 .5rem; font-size: .9em; font-weight: 600; opacity: .8; }
+.htb__titel { margin: 0 0 1rem; }
+.htb__titel:focus { outline: none; }
+.htb__untertitel { margin: -.5rem 0 1rem; font-weight: 600; }
+.htb__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.htb__laden { opacity: .75; }
+.htb__hinweis { font-size: .95em; }
+.htb__fehler { color: var(--htb-fehler); font-weight: 600; }
+.htb__ok { padding: 1rem 1.25rem; border-radius: var(--wp--custom--radius--m, 10px); background: color-mix(in srgb, var(--htb-akzent) 10%, transparent); font-weight: 600; }
+.htb__ohne-js { padding: 1rem; border: 1px solid var(--htb-linie); border-radius: var(--htb-radius); }
+
+/* Aktionen */
+.htb__aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1.5rem; }
+.htb__weiter { margin-left: auto; border: 0; }
+.htb__weiter:disabled { opacity: .5; cursor: not-allowed; }
+.htb__zurueck, .htb__aendern { background: none; border: 0; padding: .5rem 0; text-decoration: underline; text-underline-offset: .2em; }
+.htb__link { font-weight: 600; }
+
+/* Kalender */
+.htb__monat-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+.htb__monat { margin: 0; font-size: 1.1em; text-align: center; }
+.htb__vor, .htb__nach {
+	min-width: 2.75rem; min-height: 2.75rem; font-size: 1.4em; line-height: 1;
+	background: none; border: 1px solid var(--htb-linie); border-radius: var(--htb-radius);
+}
+.htb__vor:disabled, .htb__nach:disabled { opacity: .3; cursor: default; }
+.htb__tabelle { width: 100%; border-collapse: separate; border-spacing: .2rem; table-layout: fixed; margin: 0; }
+.htb__tabelle th { font-size: .8em; font-weight: 600; opacity: .7; padding: .25rem 0; text-align: center; border: 0; }
+.htb__tabelle td { padding: 0; border: 0; text-align: center; }
+.htb__tag {
+	position: relative; width: 100%; aspect-ratio: 1; max-height: 3.25rem; min-height: 2.5rem;
+	padding: 0; border: 1px solid transparent; border-radius: var(--htb-radius); background: none;
+}
+.htb__tag.is-frei, .htb__tag.is-knapp { font-weight: 700; border-color: var(--htb-linie); background: var(--htb-flaeche); }
+.htb__tag.is-frei:hover, .htb__tag.is-knapp:hover { border-color: var(--htb-akzent); }
+.htb__tag.is-knapp::after {
+	content: ""; position: absolute; left: 50%; bottom: 18%; width: .35rem; height: .35rem; margin-left: -.175rem;
+	border-radius: 50%; background: currentColor;
+}
+.htb__tag.is-voll { text-decoration: line-through; opacity: .65; }
+.htb__tag.is-zu, .htb__tag.is-vorbei { opacity: .35; }
+.htb__tag[aria-disabled="true"] { cursor: default; }
+.htb__tag.is-gewaehlt { background: var(--htb-akzent); border-color: var(--htb-akzent); color: var(--wp--preset--color--base, #fff); opacity: 1; }
+.htb__legende { font-size: .8em; opacity: .75; margin-top: .5rem; }
+.htb__zeitraum:empty { display: none; }
+
+/* Auswahl als Kacheln (Radio bleibt für Tastatur und Screenreader erhalten) */
+.htb__gruppe { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
+.htb__gruppe legend { font-weight: 700; padding: 0; margin-bottom: .5rem; }
+.htb__gruppe { display: grid; gap: .5rem; }
+.htb__gruppe--reihe { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+.htb__gruppe--raster { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+.htb__wahl { position: relative; }
+.htb__wahl input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.htb__wahl label {
+	display: flex; flex-direction: column; gap: .15rem; height: 100%; box-sizing: border-box;
+	padding: .7rem .9rem; border: 1px solid var(--htb-linie); border-radius: var(--htb-radius); cursor: pointer;
+}
+.htb__wahl label:hover { border-color: var(--htb-akzent); }
+.htb__wahl-text { font-weight: 700; }
+.htb__wahl-zusatz { font-size: .85em; opacity: .8; }
+.htb__wahl input:checked + label { border: 2px solid var(--htb-akzent); padding: calc(.7rem - 1px) calc(.9rem - 1px); background: color-mix(in srgb, var(--htb-akzent) 10%, transparent); }
+.htb__wahl input:checked + label .htb__wahl-text::before { content: "✓ "; }
+.htb__wahl.is-aus label { cursor: not-allowed; opacity: .5; }
+.htb__wahl.is-aus .htb__wahl-text { text-decoration: line-through; }
+
+/* Formular */
+.htb__feld { display: flex; flex-direction: column; gap: .35rem; margin: 0 0 1rem; }
+.htb__feld label { font-weight: 600; }
+.htb__optional { font-weight: 400; opacity: .7; }
+.htb__feld input, .htb__feld select, .htb__feld textarea {
+	font: inherit; color: inherit; width: 100%; box-sizing: border-box;
+	padding: .75rem .9rem; border: 1px solid var(--htb-linie); border-radius: var(--htb-radius);
+	background: var(--wp--preset--color--base, #fff);
+}
+.htb__feld [aria-invalid="true"] { border-color: var(--htb-fehler); }
+.htb__feld-fehler { margin: 0; color: var(--htb-fehler); font-size: .9em; }
+.htb__feld-fehler:empty { display: none; }
+.htb__hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Zusammenfassung */
+.htb__liste { margin: 0 0 1.25rem; }
+.htb__liste > div { display: grid; grid-template-columns: minmax(7rem, 1fr) 2fr; gap: .25rem 1rem; padding: .6rem 0; border-top: 1px solid var(--htb-linie); }
+.htb__liste dt { opacity: .75; }
+.htb__liste dd { margin: 0; display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; overflow-wrap: anywhere; white-space: pre-line; }
+.htb__aendern { flex: none; font-size: .9em; padding: 0; }
+.htb__preis { width: 100%; border-collapse: collapse; margin: 0 0 1.25rem; }
+.htb__preis caption { text-align: left; font-weight: 700; margin-bottom: .35rem; }
+.htb__preis th, .htb__preis td { padding: .35rem 0; border: 0; border-top: 1px solid var(--htb-linie); font-weight: 400; text-align: left; }
+.htb__preis td { text-align: right; white-space: nowrap; }
+.htb__summe th, .htb__summe td { font-weight: 700; border-top-width: 2px; }
+.htb__datenschutz { font-size: .85em; opacity: .85; }
+
+@media (max-width: 480px) {
+	.htb__liste > div { grid-template-columns: 1fr; }
+	.htb__tabelle { border-spacing: .1rem; }
+	.htb__weiter { margin-left: 0; width: 100%; }
+}
+
+/* Editor */
+.htb--editor { padding: 1.25rem; border: 1px dashed var(--htb-linie); border-radius: var(--htb-radius); }
+.htb__editor-titel { font-weight: 700; margin: 0 0 .25rem; }

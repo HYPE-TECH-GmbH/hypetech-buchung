@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "hypetech/buchung",
+	"title": "Reservierung",
+	"category": "widgets",
+	"icon": "calendar-alt",
+	"description": "Buchungskalender: Datum, Uhrzeit und Dauer wählen, Reservierung anfragen (HYPE:TECH Buchung).",
+	"textdomain": "hypetech-buchung",
+	"attributes": {
+		"standort": {
+			"type": "integer",
+			"default": 0
+		},
+		"bootstyp": {
+			"type": "integer",
+			"default": 0
+		},
+		"privacyUrl": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"multiple": false,
+		"lock": false,
+		"align": [ "wide" ]
+	},
+	"editorScript": "file:./editor.js",
+	"viewScript": "file:./view.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

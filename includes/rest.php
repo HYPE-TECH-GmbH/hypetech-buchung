@@ -388,7 +388,7 @@ function hypetech_buchung_rest_anfrage( WP_REST_Request $r ): WP_REST_Response {
 		return hypetech_buchung_rest_fehler( $b );
 	}
 	$zeile = hypetech_buchung_laden( $b['id'] );
-	return new WP_REST_Response( array( 'ok' => true, 'token' => $b['token'] ) + hypetech_buchung_ansicht( $zeile, false ), 201 );
+	return new WP_REST_Response( array( 'ok' => true, 'token' => $b['token'], 'link' => hypetech_buchung_link( 'kunde', $b['token'] ) ) + hypetech_buchung_ansicht( $zeile, false ), 201 );
 }
 
 /**
