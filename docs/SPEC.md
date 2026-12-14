@@ -12,7 +12,7 @@ Reservierungssystem für Verleih-Betriebe, zuerst **Elektroboote für Selbstfahr
 | Personenbezogene Daten | werden nie gespeichert | werden gespeichert (Buchungen), mit Löschfrist |
 | Externe Requests | nur Update-Manifest | Update-Manifest + Google-Kalender (wenn eingerichtet) |
 | Mailversand | SMTP-Konfiguration (`smtp.php`) | nutzt `wp_mail()` über den Kern-SMTP |
-| Updates | eigener Updater | eigener Updater nach demselben Muster, eigenes `update.json` |
+| Updates | eigener Updater | eigener Updater nach demselben Muster, eigenes `update.json`; Repo **öffentlich** wie der Kern (#27) |
 
 Header: `Requires Plugins: hypetech-core`. Wiederverwendet aus dem Kern: SMTP, Kundenrolle `hypetech_kunde`, Einwilligung, Rate-Limit/Honeypot/Zeit-Token-Muster aus dem Formular, signierte Links (Muster `hypetech_formular_signatur`). Der Kern bekommt einen Haken `do_action( 'hypetech_import_site', $site, $root, $modus )` im Importer (Kern 1.6.0), damit `site.json → buchung` ohne Kopplung importiert wird.
 
@@ -150,7 +150,7 @@ Der Import legt Stammdaten nur an, wenn sie fehlen (Schlüssel `schluessel`); da
 
 ## 13. Offen
 
-- Extras/Zusatzoptionen: welche genau (Ausrüstung, Verpflegung, Personen-Aufpreis)? Mit Bestand?
-- Name des ersten Kunden, Anzahl Standorte und Boote, Öffnungszeiten und Preise (Briefing).
+- Extras/Zusatzoptionen (noch nichts festgelegt): welche genau (Ausrüstung, Verpflegung, Personen-Aufpreis)? Mit Bestand?
+- Erster Kunde: Bootsvermietung Konstanz. Anzahl Standorte und Boote, Öffnungszeiten und Preise (Briefing).
 - Bootsführerschein: E-Boote meist führerscheinfrei; trotzdem Pflichtangaben (Alter ≥ 18, Einweisung) als Häkchen im Formular?
 - Kaution: nur Hinweis in Stufe 1 (vor Ort) – bestätigen.

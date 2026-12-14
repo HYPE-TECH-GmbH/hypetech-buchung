@@ -9,3 +9,4 @@ Reservierungssystem (zuerst Elektroboot-Verleih) als eigenes Plugin neben `hypet
 - Verfügbarkeit und Kollisionen immer serverseitig und gesperrt prüfen; die Engine (`includes/engine/`) bleibt frei von WordPress-Aufrufen und hat Tests.
 - Rückwärtskompatibel: Tabellen, Optionen, Block-Attribute und REST-Routen nie umbenennen.
 - Version erhöhen (SemVer) und `CHANGELOG.md` ergänzen.
+- Das Repo ist **öffentlich** (Updates ohne Zugangsdaten): nie Geheimnisse, Schlüssel, Kundendaten oder Buchungsdaten committen; Commits mit der GitHub-noreply-Adresse (lokal eingestellt).
