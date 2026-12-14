@@ -75,3 +75,21 @@ function hypetech_buchung_seite_uebersicht(): void {
 	</div>
 	<?php
 }
+
+/*
+ * Status-Endpunkt des Kerns (Kern ≥ 1.6.0, /wp-json/hypetech/v1/status): Version, Schema, offene Anfragen.
+ * Keine personenbezogenen Daten.
+ */
+add_filter(
+	'hypetech_status',
+	static function ( array $status ): array {
+		$zahlen             = hypetech_buchung_zaehlen();
+		$status['buchung'] = array(
+			'version'   => HYPETECH_BUCHUNG_VERSION,
+			'schema'    => (int) get_option( 'hypetech_buchung_db_version', 0 ),
+			'boote'     => $zahlen['boote'],
+			'offen'     => $zahlen['offen'],
+		);
+		return $status;
+	}
+);
