@@ -5,6 +5,7 @@
  *
  * Jede Mail geht je Buchung höchstens einmal raus (Spalte `mails` merkt sich die gesendeten Vorlagen).
  * Vorlagen lassen sich überschreiben: Option hypetech_buchung_mails[<vorlage>][de|en] = [betreff, text].
+ * Filter hypetech_buchung_mail_senden( true, $vorlage, $buchung ) kann einzelne Mails unterdrücken.
  *
  * @package HypetechBuchung
  */
@@ -13,6 +14,10 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'hypetech_buchung_neu', 'hypetech_buchung_mails_neu' );
 add_action( 'hypetech_buchung_status', 'hypetech_buchung_mails_status', 10, 5 );
+add_action( 'hypetech_buchung_verschoben', 'hypetech_buchung_mails_verschoben', 10, 3 );
+
+/** Vorlagen, die je Buchung mehrfach gehen dürfen (jede Zeitänderung). */
+const HYPETECH_BUCHUNG_MAILS_WIEDERHOLBAR = array( 'kunde.geaendert' );
 
 /**
  * Standardvorlagen. Schlüssel: kunde.* an den Kunden (Sprache der Buchung), betreiber.* an den Standort.
@@ -49,6 +54,10 @@ function hypetech_buchung_mail_vorlagen(): array {
 		'kunde.verfallen'    => array(
 			'de' => array( 'Ihre Anfrage {nummer} bei {firma}', "Guten Tag {name},\n\nIhre Anfrage {nummer} für {zeitraum} konnten wir leider nicht rechtzeitig bestätigen. Der Termin ist deshalb wieder freigegeben. Gerne können Sie erneut anfragen oder uns direkt kontaktieren.{$fuss_de}" ),
 			'en' => array( 'Your request {nummer} at {firma}', "Hello {name},\n\nunfortunately we could not confirm your request {nummer} for {zeitraum} in time, so the date has been released. You are welcome to request again or contact us directly.{$fuss_en}" ),
+		),
+		'kunde.geaendert'    => array(
+			'de' => array( 'Geändert: Ihre Buchung {nummer} bei {firma}', "Guten Tag {name},\n\nwir haben den Termin Ihrer Buchung bzw. Anfrage geändert. So sieht sie jetzt aus:\n\n{$daten_de}\n\n{text}\n\nBuchung ansehen:\n{link}{$fuss_de}" ),
+			'en' => array( 'Changed: your booking {nummer} at {firma}', "Hello {name},\n\nwe have changed the date of your booking or request. This is how it looks now:\n\n{$daten_en}\n\n{text}\n\nView your booking:\n{link}{$fuss_en}" ),
 		),
 		'kunde.erinnerung'   => array(
 			'de' => array( 'Erinnerung: Ihre Buchung {nummer} bei {firma}', "Guten Tag {name},\n\nwir erinnern Sie an Ihre Buchung:\n\n{$daten_de}\n\nBuchung ansehen:\n{link}{$fuss_de}" ),
@@ -158,7 +167,7 @@ function hypetech_buchung_mail_werte( array $b, string $sprache, array $extra = 
 		'offen_seit'     => $zeit( $b['angefragt'] ),
 		'link'           => hypetech_buchung_link( 'kunde', hypetech_buchung_kunden_token_fuer( $b ) ),
 		'betreiber_link' => hypetech_buchung_link( 'betreiber', hypetech_buchung_betreiber_token_fuer( $b ) ),
-		'backend_link'   => admin_url( 'admin.php?page=hypetech-buchung' ),
+		'backend_link'   => admin_url( 'admin.php?page=hypetech-buchung&buchung=' . $b['id'] ),
 		'kontakt'        => implode( "\n", $kontakt ),
 		'anmerkung'      => '' !== trim( (string) $b['anmerkung'] ) ? ( $en ? 'Note: ' : 'Anmerkung: ' ) . $b['anmerkung'] : '',
 		'text'           => '',
@@ -182,7 +191,8 @@ function hypetech_buchung_ics_fuer( array $b, bool $abgesagt ): string {
 			'ort'          => implode( ', ', array_filter( array( $k['standort']['name'] ?? '', $k['standort']['adresse'] ?? '' ) ) ),
 			'beschreibung' => $b['nummer'] . "\n" . hypetech_buchung_link( 'kunde', hypetech_buchung_kunden_token_fuer( $b ) ),
 			'abgesagt'     => $abgesagt,
-			'sequenz'      => $abgesagt ? 1 : 0,
+			// Jede Zeitänderung erhöht die Sequenz, damit Kalender den Termin ersetzen statt verdoppeln.
+			'sequenz'      => hypetech_buchung_aenderungen( $b['id'] ) + ( $abgesagt ? 1 : 0 ),
 		)
 	);
 }
@@ -203,7 +213,12 @@ function hypetech_buchung_mail_gesendet( array $b, string $vorlage ): bool {
 function hypetech_buchung_mail_senden( array $b, string $vorlage, array $extra = array(), ?string $ics = null ): bool {
 	global $wpdb;
 	$an_kunde = str_starts_with( $vorlage, 'kunde.' );
-	if ( hypetech_buchung_mail_gesendet( $b, $vorlage ) || ( $an_kunde && ( ! is_email( $b['mail'] ) || $b['anonymisiert'] ) ) ) {
+	$einmalig = ! in_array( $vorlage, HYPETECH_BUCHUNG_MAILS_WIEDERHOLBAR, true );
+	if ( ( $einmalig && hypetech_buchung_mail_gesendet( $b, $vorlage ) ) || ( $an_kunde && ( ! is_email( $b['mail'] ) || $b['anonymisiert'] ) ) ) {
+		return false;
+	}
+	// Backend: „Kunden per Mail informieren“ abgewählt.
+	if ( ! apply_filters( 'hypetech_buchung_mail_senden', true, $vorlage, $b ) ) {
 		return false;
 	}
 	$sprache = $an_kunde ? hypetech_buchung_sprache( $b['sprache'] ) : hypetech_buchung_sprache_seite();
@@ -239,7 +254,7 @@ function hypetech_buchung_mail_senden( array $b, string $vorlage, array $extra =
 		rmdir( $ordner ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}
 
-	if ( $ok ) {
+	if ( $ok && $einmalig ) {
 		$wpdb->query( $wpdb->prepare( 'UPDATE `' . hypetech_buchung_tabelle( 'buchungen' ) . "` SET mails = TRIM(BOTH ',' FROM CONCAT(mails, ',', %s)) WHERE id = %d", $vorlage, $b['id'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 	}
 	hypetech_buchung_protokoll( $b['id'], $ok ? 'mail' : 'mail_fehler', 'system', $vorlage );
@@ -294,4 +309,24 @@ function hypetech_buchung_mails_status( int $id, string $alt, string $neu, strin
 			hypetech_buchung_mail_senden( hypetech_buchung_laden( $id ), 'betreiber.verfallen' );
 			break;
 	}
+}
+
+/**
+ * Anzahl Zeitänderungen einer Buchung (Sequenz der Kalenderdatei).
+ */
+function hypetech_buchung_aenderungen( int $id ): int {
+	global $wpdb;
+	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM `' . hypetech_buchung_tabelle( 'protokoll' ) . "` WHERE buchung_id = %d AND aktion = 'verschoben'", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+}
+
+/**
+ * Zeitänderung durch den Betreiber → Mail an den Kunden (bestätigte mit neuer Kalenderdatei). Ob der Kunde
+ * informiert wird, entscheidet der Betreiber im Backend (über den Filter hypetech_buchung_mail_senden).
+ */
+function hypetech_buchung_mails_verschoben( int $id, array $alt, string $text = '' ): void {
+	$b = hypetech_buchung_laden( $id );
+	if ( ! $b ) {
+		return;
+	}
+	hypetech_buchung_mail_senden( $b, 'kunde.geaendert', array( 'text' => $text ), 'bestaetigt' === $b['status'] ? hypetech_buchung_ics_fuer( $b, false ) : null );
 }

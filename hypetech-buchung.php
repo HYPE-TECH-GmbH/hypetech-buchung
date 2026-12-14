@@ -35,6 +35,7 @@ require_once __DIR__ . '/includes/engine/verfuegbarkeit.php';
 require_once __DIR__ . '/includes/engine/preis.php';
 require_once __DIR__ . '/includes/engine/ablauf.php';
 require_once __DIR__ . '/includes/engine/texte.php';
+require_once __DIR__ . '/includes/engine/formular.php';
 require_once __DIR__ . '/includes/installer.php';
 require_once __DIR__ . '/includes/updater.php';
 

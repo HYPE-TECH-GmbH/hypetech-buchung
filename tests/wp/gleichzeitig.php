@@ -1,8 +1,9 @@
 <?php
 /**
  * Doppelbuchungsschutz unter Last: mehrere Prozesse buchen gleichzeitig denselben Termin.
+ *   wp eval-file …/tests/wp/gleichzeitig.php vorbereiten        (Testdaten anlegen und aktivieren)
  *   wp eval-file …/tests/wp/gleichzeitig.php buchen <datum>     (mehrfach parallel starten)
- *   wp eval-file …/tests/wp/gleichzeitig.php auswerten <datum>  (zählt und räumt auf)
+ *   wp eval-file …/tests/wp/gleichzeitig.php auswerten <datum>  (zählt, räumt auf, deaktiviert die Testdaten)
  * Erwartung bei 4 Booten: genau 4 Buchungen, kein Boot doppelt.
  *
  * @package HypetechBuchung
@@ -12,8 +13,14 @@
 
 global $wpdb;
 list( $modus, $datum ) = array( $args[0] ?? '', $args[1] ?? '' );
-$typ   = (int) $wpdb->get_var( "SELECT id FROM `" . hypetech_buchung_tabelle( 'bootstypen' ) . "` WHERE schluessel = 'e-boot-7m'" );
-$tarif = (int) $wpdb->get_var( "SELECT id FROM `" . hypetech_buchung_tabelle( 'tarife' ) . "` WHERE schluessel = 'stunden'" );
+$GLOBALS['htb_test_modus'] = array( 'vorbereiten' => 'aktivieren', 'buchen' => 'lesen' )[ $modus ] ?? 'deaktivieren';
+require __DIR__ . '/testdaten.php';
+$typ   = $GLOBALS['htb_test']['typ'];
+$tarif = $GLOBALS['htb_test']['tarif'];
+if ( 'vorbereiten' === $modus ) {
+	echo "Testdaten aktiv.\n";
+	exit;
+}
 $start = hypetech_buchung_ts( $datum, 600, 'Europe/Berlin' );
 $tb    = hypetech_buchung_tabelle( 'buchungen' );
 

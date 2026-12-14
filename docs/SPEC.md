@@ -108,12 +108,14 @@ Barrierearm (Tastatur, Screenreader-Beschriftungen, kein reiner Farbcode für fr
 
 ## 9. Backend
 
-Menü „Buchungen“, freigegeben für `hypetech_kunde` (eigene Fähigkeiten `hypetech_buchungen_verwalten`, `hypetech_buchung_stammdaten`):
+Menü „Buchungen“ (mit Zahl offener Anfragen), freigegeben für `hypetech_kunde` (Fähigkeiten `hypetech_buchungen`, `hypetech_buchung_stammdaten`, siehe `includes/rechte.php`). Stand Stufe 1, Teil 8:
 
-- **Kalender:** Tages-/Wochenansicht mit Booten als Zeilen (Zeitleiste), Buchungen als Balken, Puffer schraffiert. Klick: Details, bestätigen, ablehnen, umbuchen (anderes Boot/Zeit, mit Kollisionsprüfung), Notiz.
-- **Liste:** offene Anfragen zuerst, Filter nach Standort/Status/Datum, CSV-Export.
-- **Manuelle Buchung** (Telefon/vor Ort), **Sperrzeiten**, **Tag absagen** (Wetter).
-- **Stammdaten:** Standorte, Bootstypen, Boote, Tarife, Extras, Mailtexte, Einstellungen (Fristen, Löschfrist, Google).
+- **Anfragen und Buchungen** (Startseite): offene Anfragen zuerst, Filter nach Status, Standort, Zeitraum (ab heute/vergangen/alle oder von–bis), Suche (Nummer, Name, Mail, Telefon), CSV-Export (Semikolon, BOM, ohne Formeln). „Bestätigen“ direkt in der Liste.
+- **Einzelansicht:** Daten, Kunde, Verlauf (Protokoll); bestätigen/ablehnen mit Nachricht an den Kunden, anderes Boot (ohne Mail), **Zeit ändern** (gleiche Prüfung wie eine Anfrage, ohne Vorlauf; Mail „Termin geändert“ mit neuer Kalenderdatei), stornieren/absagen. Bei jeder Aktion „Kunden per Mail informieren“ abwählbar.
+- **Kalender:** Tageszeitleiste mit Booten als Zeilen (nach Bootstyp), Buchungen als Balken (angefragt gestrichelt), Puffer schraffiert, Sperrzeiten, geschlossene Zeit hinterlegt; darunter dieselben Termine als Liste. Wochenansicht und Umbuchen per Ziehen: Stufe 2.
+- **Neue Buchung** (Telefon/vor Ort): Boot automatisch oder fest, sofort bestätigt oder als Anfrage, ohne Vorlauf, Mail optional.
+- **Sperrzeiten** je Boot oder Standort (ganztägig oder mit Uhrzeit); nennt betroffene Buchungen, ändert sie aber nicht. **Tag absagen** (alle Buchungen auf einmal): Stufe 2.
+- **Boote, Preise, Einstellungen:** Standorte (Öffnungszeiten je Wochentag und Feiertag, Saison, Schließtage, Sonderöffnungen, Buchungsfenster), Bootstypen mit Booten (Bild, Personen, Puffer, Boote hinzufügen/deaktivieren), Tarife (alle vier Arten, Staffel, Aufschläge), Mailtexte DE/EN, Einstellungen (Fristen, Löschfrist, Telefon als Pflichtfeld, Stammdaten für den Kundenzugang). Zusatzoptionen und Google: Stufe 2.
 
 ## 10. Einrichtung über `site.json`
 

@@ -3,7 +3,7 @@
  * Integrationstest in einer echten WordPress-Umgebung (wp-env eines Kundenprojekts mit site.json → buchung):
  *   npm run wp -- eval-file wp-content/plugins/hypetech-buchung/tests/wp/buchungen.php
  *
- * Erwartet die Testdaten des ersten Kunden: Bootstyp „e-boot-7m“ mit 4 Booten, Tarif „stunden“
+ * Nutzt den festen Testdatensatz (tests/wp/testdaten.php): Bootstyp mit 4 Booten, Stundentarif
  * (Slots, Raster 60, 2–8 h), Öffnung 10–18 Uhr in der Saison, 15 min Puffer. Legt Buchungen an einem Tag
  * in der Zukunft an und löscht am Ende alles, was es angelegt hat.
  *
@@ -26,11 +26,12 @@ function pruefe( $ist, $soll, string $titel ): void {
 }
 $code = static fn( $r ) => is_wp_error( $r ) ? $r->get_error_data()['code'] : 'ok';
 
-$typ   = (int) $wpdb->get_var( "SELECT id FROM `" . hypetech_buchung_tabelle( 'bootstypen' ) . "` WHERE schluessel = 'e-boot-7m'" );
-$tarif = (int) $wpdb->get_var( "SELECT id FROM `" . hypetech_buchung_tabelle( 'tarife' ) . "` WHERE schluessel = 'stunden'" );
+require __DIR__ . '/testdaten.php';
+$typ   = $GLOBALS['htb_test']['typ'];
+$tarif = $GLOBALS['htb_test']['tarif'];
 $boote = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM `' . hypetech_buchung_tabelle( 'boote' ) . '` WHERE typ_id = %d ORDER BY sortierung, id', $typ ) ) );
 if ( ! $typ || ! $tarif || 4 !== count( $boote ) ) {
-	echo "Testdaten fehlen (npm run import im Kundenprojekt).\n";
+	echo "Testdaten konnten nicht angelegt werden.\n";
 	exit( 1 );
 }
 

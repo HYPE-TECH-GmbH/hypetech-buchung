@@ -69,6 +69,7 @@
 			pflicht: 'Pflichtfeld',
 			fehltName: 'Bitte geben Sie Ihren Namen an.',
 			fehltMail: 'Bitte geben Sie eine gültige E-Mail-Adresse an.',
+			fehltTelefon: 'Bitte geben Sie eine Telefonnummer an.',
 			fehltPersonen: 'Bitte wählen Sie die Anzahl der Personen.',
 			fehlerFelder: 'Bitte die markierten Felder prüfen.',
 			datum: 'Datum',
@@ -145,6 +146,7 @@
 			pflicht: 'required',
 			fehltName: 'Please enter your name.',
 			fehltMail: 'Please enter a valid email address.',
+			fehltTelefon: 'Please enter a phone number.',
 			fehltPersonen: 'Please choose the number of people.',
 			fehlerFelder: 'Please check the marked fields.',
 			datum: 'Date',
@@ -910,7 +912,7 @@
 			form.appendChild( feld( 'personen', T.personen, personen, true ) );
 			form.appendChild( feld( 'name', T.name, el( 'input', { type: 'text', autocomplete: 'name', maxlength: '190', value: w.name || '' } ), true ) );
 			form.appendChild( feld( 'mail', T.mail, el( 'input', { type: 'email', autocomplete: 'email', inputmode: 'email', maxlength: '190', value: w.mail || '' } ), true ) );
-			form.appendChild( feld( 'telefon', T.telefon, el( 'input', { type: 'tel', autocomplete: 'tel', maxlength: '50', value: w.telefon || '' } ), false ) );
+			form.appendChild( feld( 'telefon', T.telefon, el( 'input', { type: 'tel', autocomplete: 'tel', maxlength: '50', value: w.telefon || '' } ), !! kat.telefon_pflicht ) );
 			var anm = el( 'textarea', { rows: '3', maxlength: '2000' } );
 			anm.value = w.anmerkung || '';
 			form.appendChild( feld( 'anmerkung', T.anmerkung, anm, false ) );
@@ -931,6 +933,7 @@
 					[ 'personen', ! w.personen, T.fehltPersonen ],
 					[ 'name', ! ( w.name || '' ).trim(), T.fehltName ],
 					[ 'mail', ! MAIL_RE.test( ( w.mail || '' ).trim() ), T.fehltMail ],
+					[ 'telefon', !! kat.telefon_pflicht && ! ( w.telefon || '' ).trim(), T.fehltTelefon ],
 				];
 				regeln.forEach( function ( r ) {
 					var f = form.querySelector( '#htb-' + r[ 0 ] );

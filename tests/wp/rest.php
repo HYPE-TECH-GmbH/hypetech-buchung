@@ -37,11 +37,12 @@ $limits_leeren = static function (): void {
 $limits_leeren();
 
 // Katalog.
+require __DIR__ . '/testdaten.php';
 list( $s, $k ) = rufe( 'GET', '/katalog' );
 pruefe( $s, 200, 'katalog 200' );
-$typ   = $k['bootstypen'][0] ?? array();
+$typ   = current( array_filter( $k['bootstypen'] ?? array(), static fn( $t ) => $t['id'] === $GLOBALS['htb_test']['typ'] ) ) ?: array();
 $tarif = $typ['tarife'][0] ?? array();
-pruefe( array( count( $k['standorte'] ), $typ['personen_max'] ?? 0, $tarif['art'] ?? '', $tarif['dauern'] ?? array() ), array( 1, 10, 'slot', array( 120, 180, 240, 300, 360, 420, 480 ) ), 'katalog: Standort, Bootstyp, Tarif' );
+pruefe( array( in_array( $GLOBALS['htb_test']['standort'], array_column( $k['standorte'], 'id' ), true ), $typ['personen_max'] ?? 0, $tarif['art'] ?? '', $tarif['dauern'] ?? array() ), array( true, 10, 'slot', array( 120, 180, 240, 300, 360, 420, 480 ) ), 'katalog: Standort, Bootstyp, Tarif' );
 pruefe( (bool) preg_match( '/^\d+\.[0-9a-f]{20}$/', $k['token'] ?? '' ), true, 'katalog: Zeit-Token' );
 pruefe( false === strpos( wp_json_encode( $k ), '"boote"' ), true, 'katalog verrät keine Bootsanzahl' );
 $q = array( 'typ' => $typ['id'], 'tarif' => $tarif['id'] );

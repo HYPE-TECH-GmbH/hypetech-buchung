@@ -48,8 +48,9 @@ $neu_post = static function (): array {
 	return $p;
 };
 
-$typ   = (int) $wpdb->get_var( "SELECT id FROM `" . hypetech_buchung_tabelle( 'bootstypen' ) . "` WHERE schluessel = 'e-boot-7m'" );
-$tarif = (int) $wpdb->get_var( "SELECT id FROM `" . hypetech_buchung_tabelle( 'tarife' ) . "` WHERE schluessel = 'stunden'" );
+require __DIR__ . '/testdaten.php';
+$typ   = $GLOBALS['htb_test']['typ'];
+$tarif = $GLOBALS['htb_test']['tarif'];
 $k     = hypetech_buchung_kontext( $typ, $tarif );
 $datum = '';
 for ( $i = 30; $i < 170 && ! $datum; $i++ ) {

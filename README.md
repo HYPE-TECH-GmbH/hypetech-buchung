@@ -8,7 +8,7 @@ Stand: Stufe 1 in Arbeit (Plan: [`docs/plans/2026-12-14-stufe-1.md`](docs/plans/
 
 | Datei | Aufgabe |
 |---|---|
-| `includes/engine/` | Verfügbarkeit, Preise und Ablauf ohne WordPress (Öffnungszeiten, Feiertage, Kandidaten, Puffer, Zuteilung, Preise, Status-Übergänge, Tokens) |
+| `includes/engine/` | Verfügbarkeit, Preise und Ablauf ohne WordPress (Öffnungszeiten, Feiertage, Kandidaten, Puffer, Zuteilung, Preise, Status-Übergänge, Tokens, Stammdaten ↔ Formular, Zeitleiste) |
 | `blocks/buchung/` + `includes/block.php` | Block `hypetech/buchung` (Plain-JS): Datum → Uhrzeit/Dauer → Kontakt → Prüfen → Anfrage |
 | `includes/rest.php` | REST `hypetech-buchung/v1`: Katalog, Verfügbarkeit, Preis, Anfrage, Kunden-/Betreiberlinks |
 | `includes/mails.php` | Mailvorlagen DE/EN, Versand, Kalenderdatei |
@@ -17,13 +17,17 @@ Stand: Stufe 1 in Arbeit (Plan: [`docs/plans/2026-12-14-stufe-1.md`](docs/plans/
 | `includes/buchungen.php` | Buchungen anlegen (mit Sperre), Status ändern, umbuchen, Protokoll, Kunden-/Betreiber-Tokens |
 | `includes/installer.php` | Tabellen `{prefix}hypetech_b_*`, Schema-Version |
 | `includes/rechte.php` | Rechte `hypetech_buchungen` / `hypetech_buchung_stammdaten` |
-| `includes/admin.php` | Menü „Buchungen“, Status-Felder |
+| `includes/admin.php` + `admin/` | Menü „Buchungen“, gemeinsame Helfer, Status-Felder; CSS/JS des Backends |
+| `includes/admin-buchungen.php` | Anfragen und Buchungen (Liste, Einzelansicht, entscheiden, umbuchen, Zeit ändern, CSV), Neue Buchung |
+| `includes/admin-kalender.php` | Tageszeitleiste je Boot, Sperrzeiten |
+| `includes/admin-stammdaten.php` | Standorte, Bootstypen und Boote, Tarife, Mailtexte, Einstellungen |
 | `includes/import.php` | Import von `site.json → buchung` (Kern-Filter `hypetech_import_site`) |
 | `includes/updater.php` | Selbst-Update über `update.json` aus GitHub-Releases |
 
 ## Entwickeln
 - Tests: `npm test` (Engine, PHP 8.2 in Docker).
-- In WordPress (Kundenprojekt mit den Testdaten von Konstanz): `npm run wp -- eval-file wp-content/plugins/hypetech-buchung/tests/wp/buchungen.php`. REST: `tests/wp/rest.php`, Mails und Cron: `tests/wp/mails.php` (braucht eine Umgebung ohne Buchungen) genauso. Doppelbuchungsschutz unter Last: `tests/wp/gleichzeitig.php` mehrfach parallel mit `buchen <datum>` starten, danach einmal `auswerten <datum>`. Block im Browser (legt eine Anfrage an und zieht sie über den Kundenlink zurück, nur lokal): aus dem Kundenprojekt `node ../../hypetech-buchung/tests/browser/block.mjs http://localhost:<port>/<seite>/ [breite]`.
+- In WordPress (jedes Kundenprojekt mit dem Plugin): `npm run wp -- eval-file wp-content/plugins/hypetech-buchung/tests/wp/buchungen.php`. Die Tests bringen ihren eigenen Datensatz mit (`tests/wp/testdaten.php`, Schlüssel `test-…`, nur während des Laufs aktiv) und hängen nicht an Kundendaten. REST: `tests/wp/rest.php`, Mails und Cron: `tests/wp/mails.php` (braucht eine Umgebung ohne Buchungen), Backend: `tests/wp/backend.php` genauso. Doppelbuchungsschutz unter Last: `tests/wp/gleichzeitig.php vorbereiten`, dann mehrfach parallel `buchen <datum>`, danach einmal `auswerten <datum>`.
+- Im Browser (nur lokal, aus dem Kundenprojekt, nutzt dessen puppeteer-core): Block `node ../../hypetech-buchung/tests/browser/block.mjs http://localhost:<port>/<seite>/ [breite]` (legt eine Anfrage an und zieht sie zurück); Backend `node ../../hypetech-buchung/tests/browser/backend.mjs http://localhost:<port> [benutzer] [passwort]` (legt eine Buchung von Hand an, ändert sie, storniert sie; speichert jedes Stammdaten-Formular unverändert und vergleicht).
 - Lokal in einem Kundenprojekt: `site.json → buchung` setzen, dann `npm run setup` (hängt das Repo als Geschwisterordner bzw. über `HYPETECH_BUCHUNG_PATH` ein und aktiviert es vor dem Import).
 
 ## Release
