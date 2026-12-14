@@ -1,0 +1,77 @@
+<?php
+/**
+ * Backend-Menü „Buchungen“ (SPEC 9). In Teil 2 nur Gerüst mit Übersicht über den Stand;
+ * Liste, Zeitleiste und Stammdaten-Formulare folgen in Teil 8.
+ *
+ * @package HypetechBuchung
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+add_action(
+	'admin_menu',
+	static function (): void {
+		add_menu_page(
+			__( 'Buchungen', 'hypetech-buchung' ),
+			__( 'Buchungen', 'hypetech-buchung' ),
+			'hypetech_buchungen',
+			'hypetech-buchung',
+			'hypetech_buchung_seite_uebersicht',
+			'dashicons-calendar-alt',
+			26
+		);
+	}
+);
+
+/**
+ * Anzahl Einträge je Tabelle (für die Übersicht und den Status).
+ */
+function hypetech_buchung_zaehlen(): array {
+	global $wpdb;
+	$zahlen = array();
+	foreach ( array( 'standorte', 'bootstypen', 'boote', 'tarife', 'extras', 'buchungen' ) as $name ) {
+		$tabelle          = hypetech_buchung_tabelle( $name );
+		$zahlen[ $name ] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$tabelle}`" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+	}
+	$offen            = hypetech_buchung_tabelle( 'buchungen' );
+	$zahlen['offen'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$offen}` WHERE status = %s", 'angefragt' ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+	return $zahlen;
+}
+
+/**
+ * Übersichtsseite (vorläufig).
+ */
+function hypetech_buchung_seite_uebersicht(): void {
+	if ( ! current_user_can( 'hypetech_buchungen' ) ) {
+		wp_die( esc_html__( 'Dieser Bereich ist für Ihren Zugang nicht freigeschaltet.', 'hypetech-buchung' ), 403 );
+	}
+	$zahlen = hypetech_buchung_zaehlen();
+	$namen  = array(
+		'standorte'  => __( 'Standorte', 'hypetech-buchung' ),
+		'bootstypen' => __( 'Bootstypen', 'hypetech-buchung' ),
+		'boote'      => __( 'Boote', 'hypetech-buchung' ),
+		'tarife'     => __( 'Tarife', 'hypetech-buchung' ),
+		'extras'     => __( 'Zusatzoptionen', 'hypetech-buchung' ),
+		'buchungen'  => __( 'Buchungen gesamt', 'hypetech-buchung' ),
+		'offen'      => __( 'Offene Anfragen', 'hypetech-buchung' ),
+	);
+	?>
+	<div class="wrap">
+		<h1><?php esc_html_e( 'Buchungen', 'hypetech-buchung' ); ?></h1>
+		<p><?php esc_html_e( 'Der Buchungskalender wird gerade eingerichtet. Hier erscheinen bald Anfragen, Kalender und Stammdaten.', 'hypetech-buchung' ); ?></p>
+		<table class="widefat striped" style="max-width:32rem">
+			<tbody>
+			<?php foreach ( $namen as $schluessel => $text ) : ?>
+				<tr><th scope="row"><?php echo esc_html( $text ); ?></th><td><?php echo esc_html( (string) $zahlen[ $schluessel ] ); ?></td></tr>
+			<?php endforeach; ?>
+			</tbody>
+		</table>
+		<p class="description">
+			<?php
+			/* translators: 1: Plugin-Version, 2: Schema-Version */
+			echo esc_html( sprintf( __( 'Version %1$s · Datenbank-Schema %2$d', 'hypetech-buchung' ), HYPETECH_BUCHUNG_VERSION, (int) get_option( 'hypetech_buchung_db_version', 0 ) ) );
+			?>
+		</p>
+	</div>
+	<?php
+}
