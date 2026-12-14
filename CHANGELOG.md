@@ -3,3 +3,4 @@
 ## 0.1.0 (in Arbeit)
 - Engine: Öffnungszeiten, Feiertage, Kandidaten, Puffer, Zuteilung, Monatsübersicht, Preise (Stufe 1, Teil 1).
 - Plugin-Gerüst: Tabellen, Schema-Version, Rechte, Menü „Buchungen“, Updater, Release-Skript, Deinstallation (Teil 2).
+- Import von `site.json → buchung` über den Kern-Filter, Status-Felder für das Monitoring (Teil 3, Kern ≥ 1.6.0).

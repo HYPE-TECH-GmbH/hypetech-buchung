@@ -59,6 +59,7 @@ add_action(
 		hypetech_buchung_schema_aktualisieren();
 		require_once __DIR__ . '/includes/rechte.php';
 		require_once __DIR__ . '/includes/admin.php';
+		require_once __DIR__ . '/includes/import.php';
 	},
 	20
 );

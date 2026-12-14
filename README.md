@@ -11,12 +11,13 @@ Stand: Stufe 1 in Arbeit (Plan: [`docs/plans/2026-12-14-stufe-1.md`](docs/plans/
 | `includes/engine/` | Verfügbarkeit und Preise ohne WordPress (Öffnungszeiten, Feiertage, Kandidaten, Puffer, Zuteilung, Preise) |
 | `includes/installer.php` | Tabellen `{prefix}hypetech_b_*`, Schema-Version |
 | `includes/rechte.php` | Rechte `hypetech_buchungen` / `hypetech_buchung_stammdaten` |
-| `includes/admin.php` | Menü „Buchungen“ |
+| `includes/admin.php` | Menü „Buchungen“, Status-Felder |
+| `includes/import.php` | Import von `site.json → buchung` (Kern-Filter `hypetech_import_site`) |
 | `includes/updater.php` | Selbst-Update über `update.json` aus GitHub-Releases |
 
 ## Entwickeln
 - Tests: `npm test` (PHP 8.2 in Docker).
-- Lokal in einem Kundenprojekt: Eintrag `"wp-content/plugins/hypetech-buchung": "C:/dev/hypetech-buchung"` in `.wp-env.override.json`, dann `wp-env start` und `npm run wp -- plugin activate hypetech-buchung` (ab Teil 3 erledigt das `npm run setup`).
+- Lokal in einem Kundenprojekt: `site.json → buchung` setzen, dann `npm run setup` (hängt das Repo als Geschwisterordner bzw. über `HYPETECH_BUCHUNG_PATH` ein und aktiviert es vor dem Import).
 
 ## Release
 1. Version in `hypetech-buchung.php` an zwei Stellen erhöhen (Header und `HYPETECH_BUCHUNG_VERSION`), `CHANGELOG.md` ergänzen; bei Tabellenänderung `HYPETECH_BUCHUNG_DB_VERSION` erhöhen.
