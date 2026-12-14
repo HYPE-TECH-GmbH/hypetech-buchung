@@ -185,6 +185,7 @@ function hypetech_buchung_import_daten( array $b, bool $ueberschreiben ): array 
 		'verfallen_h'     => max( 0, (int) ( $f['verfallen_h'] ?? 48 ) ),
 		'storno_h'        => max( 0, (int) ( $f['storno_h'] ?? 24 ) ),
 		'loeschen_monate' => max( 1, (int) ( $b['loeschen_monate'] ?? 12 ) ),
+		'max_offen'       => max( 1, (int) ( $f['max_offen'] ?? 3 ) ),
 	);
 	if ( $ueberschreiben || false === get_option( 'hypetech_buchung_einstellungen' ) ) {
 		update_option( 'hypetech_buchung_einstellungen', $einstellung, false );

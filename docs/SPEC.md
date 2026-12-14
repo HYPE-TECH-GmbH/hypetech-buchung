@@ -102,7 +102,7 @@ Ereignisse: Anfrage eingegangen (Kunde, Betreiber), bestätigt, abgelehnt, verfa
 
 Block **`hypetech/buchung`** (Plain-JS ohne Build, wie die Kern-Blöcke), Attribute: `standort`, `bootstyp` (optional vorgewählt). Weitere Blöcke: `hypetech/bootstypen` (Karten mit „Jetzt reservieren“), später `hypetech/verfuegbarkeit` (Kurzübersicht heute/morgen).
 
-REST unter `hypetech-buchung/v1`: `GET verfuegbarkeit` (Tage eines Monats mit frei/knapp/voll, dann Startzeiten eines Tages), `GET preis`, `POST anfrage`, `GET/POST kunde/{token}` (ansehen, stornieren), `GET/POST betreiber/{token}` (bestätigen, ablehnen). Verfügbarkeiten werden kurz gecacht und bei jeder Buchungsänderung verworfen.
+REST unter `hypetech-buchung/v1`: `GET katalog` (Standorte, Bootstypen, Tarife, Zeit-Token), `GET verfuegbarkeit` (`monat`: Tage mit frei/knapp/voll/zu/vorbei; `datum`: Startzeiten mit frei ja/nein und Preis; `von`/`bis` bei Mehrtag), `GET preis`, `POST anfrage`, `GET/POST kunde/{token}` (ansehen, stornieren), `GET/POST betreiber/{token}` (ansehen mit Kontaktdaten, bestätigen, ablehnen). Verfügbarkeiten werden 60 s gecacht und bei jeder Buchungsänderung verworfen. Antworten tragen `Cache-Control: no-store` (auch für LiteSpeed). Fehler: `{ ok: false, code, message }`, HTTP 409 bei belegt, 429 bei zu vielen Anfragen. Die Anzahl der Boote wird nie ausgegeben, nur frei ja/nein bzw. knapp.
 
 Barrierearm (Tastatur, Screenreader-Beschriftungen, kein reiner Farbcode für frei/belegt), mobil zuerst, funktioniert ohne Einwilligung (keine Drittanbieter im Frontend).
 
@@ -125,7 +125,7 @@ Claude baut die Erstbefüllung aus dem Briefing (wie Formulare, #29):
   "bootstypen": [{ "schluessel": "e-boot-5", "name": "E-Boot bis 5 Personen", "personen_max": 5, "fuehrerschein": "nein", "puffer_nach": { "fix": 15, "faktor": 0.5, "max": 180 }, "boote": ["Möwe", "Kranich"] }],
   "tarife": [{ "bootstyp": "*", "art": "slot", "dauern": [1, 2, 3, 4], "raster": 30, "preise": { "stunde": 59 } }],
   "extras": [],
-  "fristen": { "bestaetigen_h": 24, "verfallen_h": 48, "storno_h": 24 },
+  "fristen": { "bestaetigen_h": 24, "verfallen_h": 48, "storno_h": 24, "max_offen": 3 },
   "loeschen_monate": 12
 }
 ```
