@@ -12,7 +12,7 @@
 // phpcs:disable -- Testskript, kein Plugin-Code.
 
 define( 'ABSPATH', __DIR__ . '/' );
-foreach ( array( 'zeit', 'stammdaten', 'verfuegbarkeit', 'preis' ) as $datei ) {
+foreach ( array( 'zeit', 'stammdaten', 'verfuegbarkeit', 'preis', 'ablauf' ) as $datei ) {
 	require __DIR__ . '/../includes/engine/' . $datei . '.php';
 }
 
@@ -175,6 +175,34 @@ $monat = hypetech_buchung_monat_status( $standort, $typ, $slot, $voll, '2026-07'
 gleich( $monat['2026-07-02'], 'voll', 'Monat: voll' );
 $monat = hypetech_buchung_monat_status( $standort, $typ, $slot, $boote, '2026-06', $jetzt );
 gleich( array( $monat['2026-06-14'], $monat['2026-06-15'] ), array( 'vorbei', 'frei' ), 'Monat: Vergangenheit' );
+
+// --- Ablauf: Status, Nummern, Tokens ------------------------------------------------------------
+$b0 = array( 'status' => 'angefragt', 'start' => 100000, 'ende' => 107200 );
+$b1 = array( 'status' => 'bestaetigt' ) + $b0;
+gleich( hypetech_buchung_uebergang( $b0, 'bestaetigt', 'nutzer:3', 0, 24 ), true, 'Betreiber bestätigt' );
+gleich( hypetech_buchung_uebergang( $b0, 'bestaetigt', 'betreiber-link', 0, 24 ), true, 'Betreiber-Link bestätigt' );
+gleich( hypetech_buchung_uebergang( $b0, 'bestaetigt', 'kunde', 0, 24 ), 'rolle', 'Kunde darf nicht bestätigen' );
+gleich( hypetech_buchung_uebergang( $b0, 'erledigt', 'system', 200000, 24 ), 'status', 'angefragt → erledigt nicht möglich' );
+gleich( hypetech_buchung_uebergang( $b0, 'storniert', 'kunde', 99999, 24 ), true, 'Anfrage stornieren bis kurz vor Beginn' );
+gleich( hypetech_buchung_uebergang( $b1, 'storniert', 'kunde', 100000 - 24 * 3600 - 1, 24 ), true, 'Bestätigt: Storno vor der Frist' );
+gleich( hypetech_buchung_uebergang( $b1, 'storniert', 'kunde', 100000 - 24 * 3600, 24 ), 'frist', 'Bestätigt: Storno nach der Frist' );
+gleich( hypetech_buchung_uebergang( $b1, 'storniert', 'nutzer:3', 99999, 24 ), true, 'Betreiber storniert jederzeit' );
+gleich( hypetech_buchung_uebergang( $b1, 'erledigt', 'system', 107199, 24 ), 'zu_frueh', 'erledigt erst nach Ende' );
+gleich( hypetech_buchung_uebergang( $b1, 'erledigt', 'system', 107200, 24 ), true, 'erledigt nach Ende' );
+gleich( hypetech_buchung_uebergang( array( 'status' => 'abgelehnt' ) + $b0, 'bestaetigt', 'nutzer:3', 0, 24 ), 'status', 'abgelehnt ist endgültig' );
+gleich( array( hypetech_buchung_nummer( 2026, 142 ), hypetech_buchung_nummer( 2026, 12345 ) ), array( 'B-2026-0142', 'B-2026-12345' ), 'Buchungsnummer' );
+gleich( array( hypetech_buchung_nummer_laufend( 'B-2026-0142' ), hypetech_buchung_nummer_laufend( 'X' ) ), array( 142, 0 ), 'laufende Nummer' );
+$tok = hypetech_buchung_token_neu();
+gleich( array( strlen( $tok ), hypetech_buchung_token_format( $tok ), hypetech_buchung_token_format( $tok . '=' ) ), array( 43, true, false ), 'Kundentoken' );
+gleich( strlen( hypetech_buchung_token_hash( $tok ) ), 64, 'Token-Hash' );
+$hash = hypetech_buchung_token_hash( $tok );
+$bt   = hypetech_buchung_betreiber_token( 7, 5000, $hash, 'geheim' );
+gleich( hypetech_buchung_betreiber_token_pruefen( $bt, 7, $hash, 'geheim', 4999 ), true, 'Betreiber-Token gültig' );
+gleich( hypetech_buchung_betreiber_token_pruefen( $bt, 7, $hash, 'geheim', 5000 ), 'abgelaufen', 'Betreiber-Token abgelaufen' );
+gleich( hypetech_buchung_betreiber_token_pruefen( $bt, 8, $hash, 'geheim', 0 ), 'format', 'Betreiber-Token fremde Buchung' );
+gleich( hypetech_buchung_betreiber_token_pruefen( $bt, 7, $hash, 'anders', 0 ), 'signatur', 'Betreiber-Token falsches Geheimnis' );
+gleich( hypetech_buchung_betreiber_token_pruefen( $bt, 7, '', 'geheim', 0 ), 'format', 'nach Anonymisierung ungültig' );
+gleich( hypetech_buchung_betreiber_token_pruefen( str_replace( '.5000.', '.9000.', $bt ), 7, $hash, 'geheim', 0 ), 'signatur', 'verlängerter Ablauf fällt auf' );
 
 echo $fehler ? "{$fehler} von {$anzahl} PHP-Prüfungen fehlgeschlagen.\n" : "{$anzahl} PHP-Prüfungen bestanden.\n";
 exit( $fehler ? 1 : 0 );
