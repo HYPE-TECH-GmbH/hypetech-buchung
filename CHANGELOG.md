@@ -6,3 +6,4 @@
 - Import von `site.json → buchung` über den Kern-Filter, Status-Felder für das Monitoring (Teil 3, Kern ≥ 1.6.0).
 - Buchungen anlegen mit Doppelbuchungsschutz, Status-Übergänge, Umbuchen, Protokoll, Kunden- und Betreiber-Tokens; Schema 2 (Index `token_hash`) (Teil 4).
 - REST `hypetech-buchung/v1`: Katalog, Verfügbarkeit, Preis, Anfrage, Kunden- und Betreiberlinks mit Honeypot, Zeit-Token, Rate-Limit, Cache (Teil 5).
+- Mails DE/EN mit Kalenderdatei, Seiten hinter den Mail-Links, stündlicher Cron (Erinnerungen, Verfallen, Erledigt, Anonymisierung), Status-Felder `mail_fehler` und `cron`; Kundenlinks jetzt signiert (Teil 6).

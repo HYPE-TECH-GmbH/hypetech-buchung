@@ -62,7 +62,7 @@ function hypetech_buchung_rest_routen(): void {
 	);
 	register_rest_route(
 		HYPETECH_BUCHUNG_REST_NS,
-		'/kunde/(?P<token>[A-Za-z0-9_-]{43})',
+		'/kunde/(?P<token>\d{1,19}-[0-9a-f]{32})',
 		array(
 			array( 'methods' => 'GET', 'permission_callback' => $offen, 'callback' => 'hypetech_buchung_rest_kunde' ),
 			array( 'methods' => 'POST', 'permission_callback' => $offen, 'callback' => 'hypetech_buchung_rest_kunde' ),

@@ -12,7 +12,7 @@
 // phpcs:disable -- Testskript, kein Plugin-Code.
 
 define( 'ABSPATH', __DIR__ . '/' );
-foreach ( array( 'zeit', 'stammdaten', 'verfuegbarkeit', 'preis', 'ablauf' ) as $datei ) {
+foreach ( array( 'zeit', 'stammdaten', 'verfuegbarkeit', 'preis', 'ablauf', 'texte' ) as $datei ) {
 	require __DIR__ . '/../includes/engine/' . $datei . '.php';
 }
 
@@ -192,10 +192,14 @@ gleich( hypetech_buchung_uebergang( $b1, 'erledigt', 'system', 107200, 24 ), tru
 gleich( hypetech_buchung_uebergang( array( 'status' => 'abgelehnt' ) + $b0, 'bestaetigt', 'nutzer:3', 0, 24 ), 'status', 'abgelehnt ist endgültig' );
 gleich( array( hypetech_buchung_nummer( 2026, 142 ), hypetech_buchung_nummer( 2026, 12345 ) ), array( 'B-2026-0142', 'B-2026-12345' ), 'Buchungsnummer' );
 gleich( array( hypetech_buchung_nummer_laufend( 'B-2026-0142' ), hypetech_buchung_nummer_laufend( 'X' ) ), array( 142, 0 ), 'laufende Nummer' );
-$tok = hypetech_buchung_token_neu();
-gleich( array( strlen( $tok ), hypetech_buchung_token_format( $tok ), hypetech_buchung_token_format( $tok . '=' ) ), array( 43, true, false ), 'Kundentoken' );
-gleich( strlen( hypetech_buchung_token_hash( $tok ) ), 64, 'Token-Hash' );
-$hash = hypetech_buchung_token_hash( $tok );
+$hash = hypetech_buchung_geheimnis_neu();
+gleich( (bool) preg_match( '/^[0-9a-f]{64}$/', $hash ), true, 'Geheimnis je Buchung' );
+$kt = hypetech_buchung_kunden_token( 7, $hash, 'geheim' );
+gleich( array( hypetech_buchung_kunden_token_id( $kt ), hypetech_buchung_kunden_token_pruefen( $kt, 7, $hash, 'geheim' ) ), array( 7, true ), 'Kundentoken gültig' );
+gleich( $kt, hypetech_buchung_kunden_token( 7, $hash, 'geheim' ), 'Kundentoken reproduzierbar (jede Mail)' );
+gleich( hypetech_buchung_kunden_token_pruefen( $kt, 7, $hash, 'anders' ), false, 'Kundentoken: Datenbank allein reicht nicht' );
+gleich( hypetech_buchung_kunden_token_pruefen( str_replace( '7-', '8-', $kt ), 8, $hash, 'geheim' ), false, 'Kundentoken: andere ID' );
+gleich( hypetech_buchung_kunden_token_pruefen( $kt, 7, '', 'geheim' ), false, 'Kundentoken nach Anonymisierung' );
 $bt   = hypetech_buchung_betreiber_token( 7, 5000, $hash, 'geheim' );
 gleich( hypetech_buchung_betreiber_token_pruefen( $bt, 7, $hash, 'geheim', 4999 ), true, 'Betreiber-Token gültig' );
 gleich( hypetech_buchung_betreiber_token_pruefen( $bt, 7, $hash, 'geheim', 5000 ), 'abgelaufen', 'Betreiber-Token abgelaufen' );
@@ -203,6 +207,25 @@ gleich( hypetech_buchung_betreiber_token_pruefen( $bt, 8, $hash, 'geheim', 0 ), 
 gleich( hypetech_buchung_betreiber_token_pruefen( $bt, 7, $hash, 'anders', 0 ), 'signatur', 'Betreiber-Token falsches Geheimnis' );
 gleich( hypetech_buchung_betreiber_token_pruefen( $bt, 7, '', 'geheim', 0 ), 'format', 'nach Anonymisierung ungültig' );
 gleich( hypetech_buchung_betreiber_token_pruefen( str_replace( '.5000.', '.9000.', $bt ), 7, $hash, 'geheim', 0 ), 'signatur', 'verlängerter Ablauf fällt auf' );
+
+// --- Texte: Datum, Platzhalter, Kalender --------------------------------------------------------
+gleich( array( hypetech_buchung_sprache( 'en_GB' ), hypetech_buchung_sprache( 'de' ), hypetech_buchung_sprache( '' ) ), array( 'en', 'de', 'de' ), 'Sprache' );
+gleich( hypetech_buchung_datum_text( '2027-05-18', 'de' ), 'Dienstag, 18. Mai 2027', 'Datum deutsch' );
+gleich( hypetech_buchung_datum_text( '2027-03-01', 'en' ), 'Monday, 1 March 2027', 'Datum englisch' );
+gleich( hypetech_buchung_zeitraum_text( $t( '2027-05-18', '10:00' ), $t( '2027-05-18', '12:00' ), $tz, 'de' ), 'Dienstag, 18. Mai 2027, 10:00–12:00 Uhr', 'Zeitraum ein Tag' );
+gleich( hypetech_buchung_zeitraum_text( $t( '2027-05-18', '10:00' ), $t( '2027-05-20', '18:00' ), $tz, 'en' ), 'Tuesday, 18 May 2027, 10:00 – Thursday, 20 May 2027, 18:00', 'Zeitraum mehrere Tage' );
+gleich( hypetech_buchung_zeitpunkt_text( $t( '2027-10-31', '09:30' ), $tz, 'de' ), 'Sonntag, 31. Oktober 2027, 09:30 Uhr', 'Zeitpunkt nach Zeitumstellung' );
+gleich( hypetech_buchung_platzhalter( "Hallo {name},\n{text}\nNummer {nummer} {unbekannt}", array( 'name' => 'Anna', 'text' => '', 'nummer' => 'B-1' ) ), "Hallo Anna,\nNummer B-1 {unbekannt}", 'Platzhalter, leere Zeile fällt weg' );
+$ics = hypetech_buchung_ics( array( 'uid' => 'B-2027-0001@example.org', 'start' => $t( '2027-05-18', '10:00' ), 'ende' => $t( '2027-05-18', '12:00' ), 'jetzt' => 0, 'titel' => 'E-Boot; 7 m, Konstanz', 'ort' => 'Hafen', 'beschreibung' => "Zeile 1\nZeile 2" ) );
+gleich( array( str_contains( $ics, "DTSTART:20270518T080000Z\r\n" ), str_contains( $ics, 'SUMMARY:E-Boot\; 7 m\, Konstanz' ), str_contains( $ics, 'DESCRIPTION:Zeile 1\nZeile 2' ), str_contains( $ics, 'METHOD:PUBLISH' ) ), array( true, true, true, true ), 'ics: UTC, Escapes, Methode' );
+$abs = hypetech_buchung_ics( array( 'uid' => 'x', 'start' => 0, 'ende' => 1, 'jetzt' => 0, 'titel' => 't', 'abgesagt' => true, 'sequenz' => 1 ) );
+gleich( array( str_contains( $abs, 'METHOD:CANCEL' ), str_contains( $abs, 'STATUS:CANCELLED' ), str_contains( $abs, 'SEQUENCE:1' ) ), array( true, true, true ), 'ics: Absage' );
+$lang = hypetech_buchung_ics_falten( 'DESCRIPTION:' . str_repeat( 'ä', 50 ) );
+$ok   = true;
+foreach ( explode( "\r\n", $lang ) as $z ) {
+	$ok = $ok && strlen( $z ) <= 75 && mb_check_encoding( $z, 'UTF-8' );
+}
+gleich( array( $ok, str_replace( "\r\n ", '', $lang ) ), array( true, 'DESCRIPTION:' . str_repeat( 'ä', 50 ) ), 'ics: Falten nach 75 Oktetten ohne Zeichen zu zerschneiden' );
 
 echo $fehler ? "{$fehler} von {$anzahl} PHP-Prüfungen fehlgeschlagen.\n" : "{$anzahl} PHP-Prüfungen bestanden.\n";
 exit( $fehler ? 1 : 0 );

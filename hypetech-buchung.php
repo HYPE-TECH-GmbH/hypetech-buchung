@@ -34,10 +34,17 @@ require_once __DIR__ . '/includes/engine/stammdaten.php';
 require_once __DIR__ . '/includes/engine/verfuegbarkeit.php';
 require_once __DIR__ . '/includes/engine/preis.php';
 require_once __DIR__ . '/includes/engine/ablauf.php';
+require_once __DIR__ . '/includes/engine/texte.php';
 require_once __DIR__ . '/includes/installer.php';
 require_once __DIR__ . '/includes/updater.php';
 
 register_activation_hook( __FILE__, 'hypetech_buchung_installieren' );
+register_deactivation_hook(
+	__FILE__,
+	static function (): void {
+		wp_clear_scheduled_hook( 'hypetech_buchung_cron' );
+	}
+);
 
 /*
  * Der Kern wird alphabetisch nach diesem Plugin geladen, deshalb erst bei plugins_loaded prüfen.
@@ -61,6 +68,9 @@ add_action(
 		require_once __DIR__ . '/includes/rechte.php';
 		require_once __DIR__ . '/includes/buchungen.php';
 		require_once __DIR__ . '/includes/rest.php';
+		require_once __DIR__ . '/includes/mails.php';
+		require_once __DIR__ . '/includes/links.php';
+		require_once __DIR__ . '/includes/cron.php';
 		require_once __DIR__ . '/includes/admin.php';
 		require_once __DIR__ . '/includes/import.php';
 	},

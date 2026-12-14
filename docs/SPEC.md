@@ -41,7 +41,7 @@ Eigene Tabellen (Präfix `{$wpdb->prefix}hypetech_b_`), weil Überschneidungsabf
 | `tarife` | id, typ_id (oder alle), art (`slot` / `halbtag` / `tag` / `mehrtag`), regeln (JSON, siehe 4), preise (JSON), aktiv |
 | `sperrzeiten` | id, boot_id oder standort_id, start, ende, grund (Wartung, Wetter, Event) |
 | `extras` | id, name, preis, je (Buchung/Stunde/Tag/Person), menge_max, bestand (optional, z. B. 4 Schwimmwesten Kind), aktiv |
-| `buchungen` | id, nummer (lesbar, z. B. `B-2026-0142`), boot_id, typ_id, tarif_id, start, ende, puffer_vor/nach, status, personen, extras (JSON), preis_summe (Anzeige, kein Zahlbetrag), name, mail, telefon, anmerkung, sprache, token (für Kundenlinks), google_event_id, angefragt_am, entschieden_am, anonymisiert_am |
+| `buchungen` | id, nummer (lesbar, z. B. `B-2026-0142`), boot_id, typ_id, tarif_id, start, ende, puffer_vor/nach, status, personen, extras (JSON), preis_summe (Anzeige, kein Zahlbetrag), name, mail, telefon, anmerkung, sprache, token_hash (Geheimnis je Buchung für signierte Kunden-/Betreiberlinks), mails (gesendete Vorlagen), google_event_id, angefragt_am, entschieden_am, anonymisiert_am |
 | `protokoll` | buchung_id, zeit, aktion, durch (Nutzer-ID oder „Kunde“/„System“), ohne personenbezogene Inhalte |
 
 Der Kunde bucht einen **Bootstyp**, nicht ein bestimmtes Boot. Das System teilt beim Anfragen ein freies Boot zu (das am wenigsten fragmentierende, damit lange Lücken für Ganztags-/Mehrtagesbuchungen frei bleiben). Der Betreiber kann im Backend umbuchen.
@@ -135,7 +135,7 @@ Der Import legt Stammdaten nur an, wenn sie fehlen (Schlüssel `schluessel`); da
 ## 11. Datenschutz
 
 - Nur nötige Felder; Telefon optional je Standort.
-- **Anonymisierung** per Cron `loeschen_monate` nach Buchungsende (Name, Mail, Telefon, Anmerkung, Token geleert; Statistik bleibt).
+- **Anonymisierung** per Cron `loeschen_monate` nach Buchungsende (Name, Mail, Telefon, Anmerkung und Link-Geheimnis geleert, alle Links ungültig; Statistik bleibt).
 - Keine personenbezogenen Daten in Logs, Protokoll oder Fehlermeldungen.
 - Export und Löschung je Person über die WordPress-Werkzeuge (Personal Data Exporter/Eraser).
 - Textbaustein für die Datenschutzerklärung (Buchungen, Google-Kalender) in `docs/`, Rechtstexte schreibt der Kunde bzw. sein Anwalt (#06).

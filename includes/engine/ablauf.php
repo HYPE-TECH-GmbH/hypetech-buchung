@@ -82,30 +82,40 @@ function hypetech_buchung_nummer_laufend( string $nummer ): int {
 }
 
 /**
- * Zufälliger Kundentoken (43 Zeichen, URL-sicher). In der Datenbank liegt nur sein SHA-256-Hash.
+ * Zufälliges Geheimnis je Buchung (64 Hex-Zeichen, Spalte token_hash). Daraus und aus dem Geheimnis der
+ * Website (Salts in wp-config.php) werden Kunden- und Betreiber-Links signiert. Die Datenbank allein reicht
+ * also nicht, um gültige Links zu bauen; Leeren des Feldes (Anonymisierung) macht alle Links ungültig.
  */
-function hypetech_buchung_token_neu(): string {
-	return rtrim( strtr( base64_encode( random_bytes( 32 ) ), '+/', '-_' ), '=' );
+function hypetech_buchung_geheimnis_neu(): string {
+	return bin2hex( random_bytes( 32 ) );
 }
 
 /**
- * Hash eines Kundentokens für die Spalte token_hash.
+ * Kundentoken „<id>-<signatur>“ – jederzeit neu erzeugbar (für jede Mail), unbefristet gültig bis zur Anonymisierung.
  */
-function hypetech_buchung_token_hash( string $token ): string {
-	return hash( 'sha256', $token );
+function hypetech_buchung_kunden_token( int $id, string $token_hash, string $geheim ): string {
+	return $id . '-' . substr( hash_hmac( 'sha256', "kunde|{$id}|{$token_hash}", $geheim ), 0, 32 );
 }
 
 /**
- * Prüft das Format eines Kundentokens, bevor die Datenbank gefragt wird.
+ * Buchungs-ID aus einem Kundentoken (0 bei falschem Format).
  */
-function hypetech_buchung_token_format( string $token ): bool {
-	return 1 === preg_match( '/^[A-Za-z0-9_-]{43}$/', $token );
+function hypetech_buchung_kunden_token_id( string $token ): int {
+	return preg_match( '/^(\d{1,19})-[0-9a-f]{32}$/', $token, $m ) ? (int) $m[1] : 0;
+}
+
+/**
+ * Ist ein Kundentoken für diese Buchung gültig?
+ */
+function hypetech_buchung_kunden_token_pruefen( string $token, int $id, string $token_hash, string $geheim ): bool {
+	return '' !== $token_hash && hypetech_buchung_kunden_token_id( $token ) === $id
+		&& hash_equals( hypetech_buchung_kunden_token( $id, $token_hash, $geheim ), $token );
 }
 
 /**
  * Signierter Betreiber-Token „<id>.<ablauf>.<signatur>“ (Bestätigen/Ablehnen per Mail-Link).
  *
- * Die Signatur bindet den Kundentoken-Hash ein: Nach Anonymisierung oder neuem Token sind alte Links
+ * Die Signatur bindet das Geheimnis der Buchung ein: Nach der Anonymisierung sind alte Links
  * ungültig. Gültig bis $ablauf (Standard: Buchungsbeginn).
  */
 function hypetech_buchung_betreiber_token( int $id, int $ablauf, string $token_hash, string $geheim ): string {
