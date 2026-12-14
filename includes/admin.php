@@ -89,7 +89,18 @@ add_filter(
 			'schema'    => (int) get_option( 'hypetech_buchung_db_version', 0 ),
 			'boote'     => $zahlen['boote'],
 			'offen'     => $zahlen['offen'],
+			// Fehlgeschlagene Mails der letzten 7 Tage (SMTP prüfen) und nächster Cron-Lauf (0 = WP-Cron läuft nicht).
+			'mail_fehler' => hypetech_buchung_mail_fehler(),
+			'cron'        => (int) wp_next_scheduled( 'hypetech_buchung_cron' ),
 		);
 		return $status;
 	}
 );
+
+/**
+ * Anzahl fehlgeschlagener Mails der letzten 7 Tage (aus dem Protokoll).
+ */
+function hypetech_buchung_mail_fehler(): int {
+	global $wpdb;
+	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM `' . hypetech_buchung_tabelle( 'protokoll' ) . "` WHERE aktion = 'mail_fehler' AND zeit > %d", time() - 7 * DAY_IN_SECONDS ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+}

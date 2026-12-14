@@ -78,8 +78,8 @@ pruefe( array( $a['boot'] ?? 0, $a['preis'] ?? 0 ), array( $boote[0], 18000 ), '
 $zeile = hypetech_buchung_laden( $a['id'] );
 pruefe( array( $zeile['status'], $zeile['puffer_vor'], $zeile['puffer_nach'], $zeile['quelle'] ), array( 'angefragt', 0, 900, 'web' ), 'Status, Puffer in Sekunden, Quelle' );
 pruefe( hypetech_buchung_per_kundentoken( $a['token'] )['id'] ?? 0, $a['id'], 'Kundentoken findet die Buchung' );
-pruefe( hypetech_buchung_per_kundentoken( strrev( $a['token'] ) ), null, 'falscher Kundentoken' );
-pruefe( strlen( $zeile['token_hash'] ) === 64 && false === strpos( $zeile['token_hash'], $a['token'] ), true, 'nur Hash gespeichert' );
+pruefe( hypetech_buchung_per_kundentoken( $a['id'] . '-' . str_repeat( 'a', 32 ) ), null, 'falscher Kundentoken' );
+pruefe( hypetech_buchung_kunden_token_fuer( $zeile ), $a['token'], 'Kundentoken für spätere Mails reproduzierbar' );
 
 // Alle vier Boote, dann voll.
 $weitere = array();

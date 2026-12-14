@@ -8,7 +8,7 @@
  * abgesichert (UPDATE … WHERE status = alter Status).
  *
  * Haken für spätere Teile:
- * - do_action( 'hypetech_buchung_neu', $id, $kunden_token )             nach dem Anlegen (Token nur hier im Klartext)
+ * - do_action( 'hypetech_buchung_neu', $id )                            nach dem Anlegen
  * - do_action( 'hypetech_buchung_status', $id, $alt, $neu, $durch, $text ) nach jedem Statuswechsel
  * - do_action( 'hypetech_buchung_geaendert', $id )                       nach jeder Änderung der Belegung (Cache)
  *
@@ -232,7 +232,7 @@ function hypetech_buchung_anlegen( array $e ) {
 			return hypetech_buchung_fehler( 'voll' === $r && $wunsch ? 'belegt' : $r );
 		}
 
-		$token  = hypetech_buchung_token_neu();
+		$geheimnis = hypetech_buchung_geheimnis_neu();
 		$status = $betreiber && 'bestaetigt' === ( $e['status'] ?? '' ) ? 'bestaetigt' : 'angefragt';
 		$jetzt  = time();
 		$zeile  = array(
@@ -254,7 +254,7 @@ function hypetech_buchung_anlegen( array $e ) {
 			'telefon'     => mb_substr( sanitize_text_field( (string) ( $e['telefon'] ?? '' ) ), 0, 64 ),
 			'anmerkung'   => mb_substr( sanitize_textarea_field( (string) ( $e['anmerkung'] ?? '' ) ), 0, 2000 ),
 			'sprache'     => substr( sanitize_key( (string) ( $e['sprache'] ?? '' ) ), 0, 10 ),
-			'token_hash'  => hypetech_buchung_token_hash( $token ),
+			'token_hash'  => $geheimnis,
 			'quelle'      => $betreiber ? 'backend' : 'web',
 			'angefragt'   => $jetzt,
 			'entschieden' => 'bestaetigt' === $status ? $jetzt : 0,
@@ -268,12 +268,12 @@ function hypetech_buchung_anlegen( array $e ) {
 	}
 
 	hypetech_buchung_protokoll( $id, $status, $durch, $boote[ $r['boot'] ] );
-	do_action( 'hypetech_buchung_neu', $id, $token );
+	do_action( 'hypetech_buchung_neu', $id );
 	do_action( 'hypetech_buchung_geaendert', $id );
 	return array(
 		'id'     => $id,
 		'nummer' => (string) $wpdb->get_var( $wpdb->prepare( 'SELECT nummer FROM `' . hypetech_buchung_tabelle( 'buchungen' ) . '` WHERE id = %d', $id ) ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
-		'token'  => $token,
+		'token'  => hypetech_buchung_kunden_token( $id, $geheimnis, hypetech_buchung_geheim() ),
 		'boot'   => $r['boot'],
 		'preis'  => $preis['summe'],
 	);
@@ -336,15 +336,15 @@ function hypetech_buchung_laden( int $id ): ?array {
 }
 
 /**
- * Buchung über den Kundentoken (Link in den Mails an den Kunden). Anonymisierte Buchungen haben keinen Token mehr.
+ * Buchung über den Kundentoken (Link in den Mails an den Kunden). Nach der Anonymisierung ungültig.
  */
 function hypetech_buchung_per_kundentoken( string $token ): ?array {
-	global $wpdb;
-	if ( ! hypetech_buchung_token_format( $token ) ) {
+	$id = hypetech_buchung_kunden_token_id( $token );
+	$b  = $id ? hypetech_buchung_laden( $id ) : null;
+	if ( ! $b || ! hypetech_buchung_kunden_token_pruefen( $token, $id, $b['token_hash'], hypetech_buchung_geheim() ) ) {
 		return null;
 	}
-	$id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM `' . hypetech_buchung_tabelle( 'buchungen' ) . '` WHERE token_hash = %s', hypetech_buchung_token_hash( $token ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
-	return $id ? hypetech_buchung_laden( $id ) : null;
+	return $b;
 }
 
 /**
@@ -352,6 +352,13 @@ function hypetech_buchung_per_kundentoken( string $token ): ?array {
  */
 function hypetech_buchung_geheim(): string {
 	return wp_salt( 'auth' ) . '|hypetech-buchung';
+}
+
+/**
+ * Kundentoken für eine Buchung (für jede Mail neu erzeugbar).
+ */
+function hypetech_buchung_kunden_token_fuer( array $buchung ): string {
+	return hypetech_buchung_kunden_token( $buchung['id'], $buchung['token_hash'], hypetech_buchung_geheim() );
 }
 
 /**

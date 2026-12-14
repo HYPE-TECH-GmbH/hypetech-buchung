@@ -83,7 +83,7 @@ pruefe( rufe( 'POST', '/anfrage', array( '_ht' => '123.abc' ) + $anfrage )[1]['c
 list( $s, $h ) = rufe( 'POST', '/anfrage', array( 'website' => 'spam' ) + $anfrage );
 pruefe( array( $s, isset( $h['token'] ) ), array( 201, false ), 'Honeypot: scheinbar ok, nichts angelegt' );
 list( $s, $a ) = rufe( 'POST', '/anfrage', $anfrage );
-pruefe( array( $s, $a['status'] ?? '', strlen( $a['token'] ?? '' ), $a['stornierbar'] ?? null, $a['von']['zeit'] ?? '', isset( $a['mail'] ) ), array( 201, 'angefragt', 43, true, '10:00', false ), 'Anfrage angelegt, Kundenansicht ohne Mail' );
+pruefe( array( $s, $a['status'] ?? '', (bool) preg_match( '/^\d+-[0-9a-f]{32}$/', $a['token'] ?? '' ), $a['stornierbar'] ?? null, $a['von']['zeit'] ?? '', isset( $a['mail'] ) ), array( 201, 'angefragt', true, true, '10:00', false ), 'Anfrage angelegt, Kundenansicht ohne Mail' );
 $limits_leeren();
 for ( $i = 2; $i <= 4; $i++ ) {
 	rufe( 'POST', '/anfrage', array( 'mail' => "rest-{$i}@example.org" ) + $anfrage );
@@ -107,7 +107,7 @@ $limits_leeren();
 // Kundenlink.
 list( $s, $kd ) = rufe( 'GET', '/kunde/' . $a['token'] );
 pruefe( array( $s, $kd['nummer'], $kd['bootstyp'] !== '', isset( $kd['name'] ), isset( $kd['boot'] ) ), array( 200, $a['nummer'], true, false, false ), 'Kundenansicht ohne Kontaktdaten und Boot' );
-pruefe( rufe( 'GET', '/kunde/' . str_repeat( 'A', 43 ) )[0], 404, 'unbekannter Kundentoken' );
+pruefe( rufe( 'GET', '/kunde/1-' . str_repeat( 'a', 32 ) )[0], 404, 'unbekannter Kundentoken' );
 pruefe( rufe( 'POST', '/kunde/' . $a['token'], array( 'aktion' => 'loeschen' ) )[0], 400, 'unbekannte Aktion' );
 
 // Betreiberlink.
