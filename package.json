@@ -1,0 +1,10 @@
+{
+  "name": "hypetech-buchung",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HYPE:TECH Buchung – Reservierungssystem (Plugin)",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}
