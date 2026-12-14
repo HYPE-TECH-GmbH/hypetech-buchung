@@ -3,7 +3,10 @@
  * Datenbank: Tabellen anlegen und aktualisieren (SPEC 3).
  *
  * Zeiten als Unix-Zeitstempel (UTC, BIGINT), Geld in Cent, Regeln als JSON in der normalisierten
- * Form der Engine (Spalte `daten`). Schema-Änderungen nur additiv; Spalten nie umbenennen.
+ * Form der Engine (Spalte `daten`). Puffer einer Buchung in Sekunden. Schema-Änderungen nur additiv;
+ * Spalten nie umbenennen.
+ *
+ * Version 2: Index token_hash (Kundenlinks).
  *
  * @package HypetechBuchung
  */
@@ -11,7 +14,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Schema-Version. Erhöhen, wenn sich hypetech_buchung_schema() ändert. */
-const HYPETECH_BUCHUNG_DB_VERSION = 1;
+const HYPETECH_BUCHUNG_DB_VERSION = 2;
 
 /** Statuswerte einer Buchung. „angefragt“ und „bestaetigt“ belegen das Boot. */
 const HYPETECH_BUCHUNG_STATUS         = array( 'angefragt', 'bestaetigt', 'abgelehnt', 'verfallen', 'storniert', 'abgesagt', 'erledigt' );

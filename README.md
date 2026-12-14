@@ -8,7 +8,8 @@ Stand: Stufe 1 in Arbeit (Plan: [`docs/plans/2026-12-14-stufe-1.md`](docs/plans/
 
 | Datei | Aufgabe |
 |---|---|
-| `includes/engine/` | Verfügbarkeit und Preise ohne WordPress (Öffnungszeiten, Feiertage, Kandidaten, Puffer, Zuteilung, Preise) |
+| `includes/engine/` | Verfügbarkeit, Preise und Ablauf ohne WordPress (Öffnungszeiten, Feiertage, Kandidaten, Puffer, Zuteilung, Preise, Status-Übergänge, Tokens) |
+| `includes/buchungen.php` | Buchungen anlegen (mit Sperre), Status ändern, umbuchen, Protokoll, Kunden-/Betreiber-Tokens |
 | `includes/installer.php` | Tabellen `{prefix}hypetech_b_*`, Schema-Version |
 | `includes/rechte.php` | Rechte `hypetech_buchungen` / `hypetech_buchung_stammdaten` |
 | `includes/admin.php` | Menü „Buchungen“, Status-Felder |
@@ -16,7 +17,8 @@ Stand: Stufe 1 in Arbeit (Plan: [`docs/plans/2026-12-14-stufe-1.md`](docs/plans/
 | `includes/updater.php` | Selbst-Update über `update.json` aus GitHub-Releases |
 
 ## Entwickeln
-- Tests: `npm test` (PHP 8.2 in Docker).
+- Tests: `npm test` (Engine, PHP 8.2 in Docker).
+- In WordPress (Kundenprojekt mit den Testdaten von Konstanz): `npm run wp -- eval-file wp-content/plugins/hypetech-buchung/tests/wp/buchungen.php`. Doppelbuchungsschutz unter Last: `tests/wp/gleichzeitig.php` mehrfach parallel mit `buchen <datum>` starten, danach einmal `auswerten <datum>`.
 - Lokal in einem Kundenprojekt: `site.json → buchung` setzen, dann `npm run setup` (hängt das Repo als Geschwisterordner bzw. über `HYPETECH_BUCHUNG_PATH` ein und aktiviert es vor dem Import).
 
 ## Release

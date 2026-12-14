@@ -33,6 +33,7 @@ require_once __DIR__ . '/includes/engine/zeit.php';
 require_once __DIR__ . '/includes/engine/stammdaten.php';
 require_once __DIR__ . '/includes/engine/verfuegbarkeit.php';
 require_once __DIR__ . '/includes/engine/preis.php';
+require_once __DIR__ . '/includes/engine/ablauf.php';
 require_once __DIR__ . '/includes/installer.php';
 require_once __DIR__ . '/includes/updater.php';
 
@@ -58,6 +59,7 @@ add_action(
 		}
 		hypetech_buchung_schema_aktualisieren();
 		require_once __DIR__ . '/includes/rechte.php';
+		require_once __DIR__ . '/includes/buchungen.php';
 		require_once __DIR__ . '/includes/admin.php';
 		require_once __DIR__ . '/includes/import.php';
 	},
