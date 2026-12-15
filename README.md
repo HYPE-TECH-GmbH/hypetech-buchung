@@ -24,6 +24,18 @@ Stand: Stufe 1 in Arbeit (Plan: [`docs/plans/2026-12-14-stufe-1.md`](docs/plans/
 | `includes/import.php` | Import von `site.json → buchung` (Kern-Filter `hypetech_import_site`) |
 | `includes/updater.php` | Selbst-Update über `update.json` aus GitHub-Releases |
 
+## Einbau in eine Website
+
+So kommt der Buchungskalender in ein Kundenprojekt aus der Vorlage (Entscheidungen #31, #32, #34; Beispiel: Bootsvermietung Konstanz, Seite `/reservieren/`):
+
+1. **Stammdaten** in `content/site.json → buchung` nach `docs/SPEC.md` Abschnitt 10 (Standorte, Bootstypen mit Booten, Tarife, Fristen). Das schaltet das Plugin für setup, check, deploy und zip ein. Optional am Slot-Tarif `"beliebt": <Stunden>` (Schild „Beliebt“).
+2. **Formular** in `site.json → buchung → formular`: `"adresse": true` (Straße, PLZ, Ort als Pflicht), `"agb": "/agb/"` (AGB-Häkchen mit Link; nur setzen, wenn die Seite existiert), `"telefon": true` (Telefon als Pflicht). Ohne Angabe: aus.
+3. **Seite** `content/seiten/<slug>.json` mit `seitenkopf` (H1) und dem Pattern **`buchung`** (Eyebrow, H2, Einleitung, Block `hypetech/buchung`), in `site.json → seiten` mit `beschreibung`; dann `npm run seiten`. Den Block höchstens einmal je Seite verwenden. Block-Attribute (`standort`, `bootstyp`) sind nur nötig, wenn eine Seite einen bestimmten Standort oder Bootstyp zeigen soll.
+4. **Prüfen:** `npm run check` (Block nur mit `buchung`, einmal je Seite; Budget der Buchungsseite), `npm run import`, `npm run check:editor` (Seite gültig; Menü „Buchungen“ für den Kundenzugang erlaubt), Klicktest `node ../../hypetech-buchung/tests/browser/block.mjs http://localhost:<port>/<slug>/`. Danach die lokalen Tabellen `buchungen` und `protokoll` leeren.
+5. **Aussehen:** Schrift und Primärfarbe kommen aus `theme.json`. Andere Farben bei Bedarf im Theme über die CSS-Variablen `--htb-…` (siehe `blocks/buchung/style.css`), nicht im Plugin.
+
+Der Import legt Stammdaten nur an, wenn sie fehlen; danach pflegt der Betreiber sie im Backend („Buchungen“). Einstellungen (Fristen, Formular) überschreibt nur der Import-Modus `erzwingen` (`npm run import` lokal).
+
 ## Entwickeln
 - Tests: `npm test` (Engine, PHP 8.2 in Docker).
 - In WordPress (jedes Kundenprojekt mit dem Plugin): `npm run wp -- eval-file wp-content/plugins/hypetech-buchung/tests/wp/buchungen.php`. Die Tests bringen ihren eigenen Datensatz mit (`tests/wp/testdaten.php`, Schlüssel `test-…`, nur während des Laufs aktiv) und hängen nicht an Kundendaten. REST: `tests/wp/rest.php`, Mails und Cron: `tests/wp/mails.php` (braucht eine Umgebung ohne Buchungen), Backend: `tests/wp/backend.php` genauso. Doppelbuchungsschutz unter Last: `tests/wp/gleichzeitig.php vorbereiten`, dann mehrfach parallel `buchen <datum>`, danach einmal `auswerten <datum>`.
