@@ -107,6 +107,22 @@
 			inzwischen: 'Diese Startzeit wurde gerade vergeben. Bitte eine andere wählen.',
 			tagGewaehlt: '%1 gewählt.',
 		},
+		// Anrede „du“ (Einstellung anrede, nur Deutsch): nur die Texte, die sich unterscheiden.
+		du: {
+			kDauer: 'Wie lange möchtest du aufs Wasser?',
+			kDaten: 'Deine Daten',
+			upsell1: 'Nur %1 mehr für eine zusätzliche Stunde. Dann kostet dich die Stunde nur noch %2.',
+			upsellN: 'Nur %1 mehr für %2 länger. Dann kostet dich die Stunde nur noch %3.',
+			lAuswahl: 'deine Auswahl',
+			fehltMail: 'Bitte gib eine gültige E-Mail-Adresse an.',
+			fehltPersonen: 'Bitte wähle die Anzahl der Personen.',
+			fehltAgb: 'Bitte bestätige die AGB.',
+			ihreWahl: 'Deine Wahl',
+			hinweisAnfrage: 'Mit „Jetzt reservieren“ sendest du eine Reservierungsanfrage. Verbindlich wird sie, sobald der Verleih sie per Mail bestätigt.',
+			datenschutz: 'Deine Angaben werden zur Bearbeitung der Reservierung auf dieser Website gespeichert und per E-Mail an uns übermittelt. Name und Kontaktdaten werden %1 Monate nach dem Termin gelöscht. Mehr in der %2.',
+			fertigText: 'Deine Anfrage %1 ist eingegangen. Eine Eingangsbestätigung ist unterwegs an %2. Sobald der Verleih bestätigt hat, bekommst du eine weitere Mail.',
+			fehlerLaden: 'Die Reservierung konnte nicht geladen werden. Bitte lade die Seite neu oder melde dich direkt bei uns.',
+		},
 		en: {
 			laden: 'Loading …',
 			ladeKalender: 'Loading available dates …',
@@ -211,6 +227,14 @@
 			dauer: 'Die Mietdauer liegt außerhalb der erlaubten Tage.',
 			zeit: 'Diese Startzeit oder Dauer wird nicht angeboten.',
 			personen: 'So viele Personen sind auf diesem Boot nicht erlaubt.',
+		},
+		du: {
+			agb: 'Bitte bestätige, dass du die AGB akzeptierst.',
+			adresse: 'Bitte gib Straße, PLZ und Ort an.',
+			telefon: 'Bitte gib eine Telefonnummer an.',
+			kontakt: 'Bitte gib deinen Namen und eine gültige Mailadresse an.',
+			zu_viele: 'Gerade kommen zu viele Anfragen. Bitte versuch es später noch einmal oder ruf uns an.',
+			token: 'Die Seite war zu lange offen. Bitte sende die Anfrage noch einmal.',
 		},
 		en: {
 			voll: 'Unfortunately no boat is available for this date.',
@@ -373,7 +397,14 @@
 					} );
 			} );
 		}
+		function du() {
+			return sprache === 'de' && kat && kat.anrede === 'du';
+		}
 		function codeText( code, serverText ) {
+			// Der Server formuliert mit „Sie“; bei „du“ eigene Texte, soweit es sie gibt.
+			if ( du() && CODES.du[ code ] ) {
+				return CODES.du[ code ];
+			}
 			if ( sprache === 'de' && serverText ) {
 				return serverText;
 			}
@@ -1489,6 +1520,7 @@
 		function katalogLaden() {
 			return holen( 'katalog' ).then( function ( d ) {
 				kat = d;
+				T = du() ? Object.assign( {}, TEXTE.de, TEXTE.du ) : TEXTE[ sprache ];
 				tokenZeit = Date.now();
 				var ort = parseInt( cfg.standort, 10 ) || 0;
 				var fest = parseInt( cfg.bootstyp, 10 ) || 0;

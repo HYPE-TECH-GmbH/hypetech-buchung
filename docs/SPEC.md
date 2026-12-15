@@ -128,6 +128,7 @@ Claude baut die Erstbefüllung aus dem Briefing (wie Formulare, #29):
   "tarife": [{ "bootstyp": "*", "art": "slot", "dauern": [1, 2, 3, 4], "raster": 30, "beliebt": 3, "preise": { "stunde": 59 } }],
   "extras": [],
   "formular": { "telefon": false, "adresse": true, "agb": "/agb/" },
+  "anrede": "sie",
   "fristen": { "bestaetigen_h": 24, "verfallen_h": 48, "storno_h": 24, "max_offen": 3 },
   "loeschen_monate": 12
 }

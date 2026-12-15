@@ -187,6 +187,7 @@ function hypetech_buchung_import_daten( array $b, bool $ueberschreiben ): array 
 		'loeschen_monate' => max( 1, (int) ( $b['loeschen_monate'] ?? 12 ) ),
 		'max_offen'       => max( 1, (int) ( $f['max_offen'] ?? 3 ) ),
 		'telefon_pflicht' => empty( $b['formular']['telefon'] ) ? 0 : 1,
+		'anrede'          => 'du' === ( $b['anrede'] ?? '' ) ? 'du' : 'sie',
 		'adresse_pflicht' => empty( $b['formular']['adresse'] ) ? 0 : 1,
 		'agb_url'         => hypetech_buchung_agb_url( (string) ( $b['formular']['agb'] ?? '' ) ),
 	);
