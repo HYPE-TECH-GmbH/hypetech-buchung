@@ -12,7 +12,7 @@
 // phpcs:disable -- Testskript, kein Plugin-Code.
 
 define( 'ABSPATH', __DIR__ . '/' );
-foreach ( array( 'zeit', 'stammdaten', 'verfuegbarkeit', 'preis', 'ablauf', 'texte' ) as $datei ) {
+foreach ( array( 'zeit', 'stammdaten', 'verfuegbarkeit', 'preis', 'ablauf', 'texte', 'formular' ) as $datei ) {
 	require __DIR__ . '/../includes/engine/' . $datei . '.php';
 }
 
@@ -226,6 +226,31 @@ foreach ( explode( "\r\n", $lang ) as $z ) {
 	$ok = $ok && strlen( $z ) <= 75 && mb_check_encoding( $z, 'UTF-8' );
 }
 gleich( array( $ok, str_replace( "\r\n ", '', $lang ) ), array( true, 'DESCRIPTION:' . str_repeat( 'ä', 50 ) ), 'ics: Falten nach 75 Oktetten ohne Zeichen zu zerschneiden' );
+
+// --- Formular: Kurzform hin und zurück, Zeitleiste -----------------------------------------------
+$tag      = hypetech_buchung_tarif_normalisieren( array( 'art' => 'tag', 'zeit' => '09:00-18:30', 'preise' => array( 'preis' => 520.5 ) ), $h );
+$slot_eur = hypetech_buchung_tarif_normalisieren( array( 'art' => 'slot', 'dauern' => array( 1.5, 2 ), 'preise' => array( 'stunde' => '59,90', 'aufschlaege' => array( array( 'wenn' => array( 'zeitraum' => array( '07-01', '08-31' ) ), 'prozent' => 7.5, 'text' => 'Ferien' ) ) ) ), $h );
+foreach ( array( 'Standort' => array( $standort, 'standort' ), 'Bootstyp' => array( $typ, 'typ' ), 'Slot' => array( $slot, 'tarif' ), 'Slot 1,5 h/Cent' => array( $slot_eur, 'tarif' ), 'Halbtag' => array( $halb, 'tarif' ), 'Tag' => array( $tag, 'tarif' ), 'Mehrtag' => array( $mehr, 'tarif' ) ) as $titel => list( $norm, $art ) ) {
+	$h3  = array();
+	$neu = call_user_func_array( "hypetech_buchung_{$art}_normalisieren", array( call_user_func( "hypetech_buchung_{$art}_kurzform", $norm ), &$h3 ) );
+	gleich( $neu, $norm, "Kurzform hin und zurück: {$titel}" );
+}
+gleich( hypetech_buchung_standort_kurzform( $standort )['oeffnungszeiten']['mo'], '09:00-19:00', 'Kurzform: Öffnung als Text' );
+gleich( hypetech_buchung_tarif_kurzform( $slot )['preise']['staffel'], array( '2' => 180, '3' => 265, '4' => 350 ), 'Kurzform: Staffel in Stunden/Euro' );
+gleich( hypetech_buchung_zeilen_lesen( "2 = 180\n\nkaputt\n 3=250,50 \n= 9" ), array( '2' => '180', '3' => '250,50' ), 'Zeilen lesen' );
+gleich( hypetech_buchung_zeilen_text( array( '2' => 180, '1.5' => 12.5 ) ), "2 = 180\n1.5 = 12,5", 'Zeilen schreiben' );
+gleich( hypetech_buchung_liste_lesen( "2026-07-20..2026-07-21\n, 2026-08-01 \n" ), array( '2026-07-20..2026-07-21', '2026-08-01' ), 'Liste lesen' );
+$auf = hypetech_buchung_aufschlaege_lesen( "10 % | Sa, so | | Wochenende\n7,5 | | 07-01..08-31 | Ferien\nunsinn | x" );
+gleich( $auf, array( array( 'wenn' => array( 'tage' => array( 'sa', 'so' ) ), 'prozent' => 10.0, 'text' => 'Wochenende' ), array( 'wenn' => array( 'zeitraum' => array( '07-01', '08-31' ) ), 'prozent' => 7.5, 'text' => 'Ferien' ) ), 'Aufschläge lesen' );
+gleich( hypetech_buchung_aufschlaege_text( $slot_eur['preise']['aufschlaege'] ), '7,5 |  | 07-01..08-31 | Ferien', 'Aufschläge schreiben' );
+$von    = $t( '2026-07-01', '10:00' );
+$bis    = $t( '2026-07-01', '20:00' );
+$balken = hypetech_buchung_zeitleiste( $von, $bis, array( array( 'start' => $t( '2026-07-01', '12:00' ), 'ende' => $t( '2026-07-01', '14:30' ) ), array( 'start' => $t( '2026-06-30', '18:00' ), 'ende' => $t( '2026-07-01', '11:00' ) ), array( 'start' => $t( '2026-07-02', '10:00' ), 'ende' => $t( '2026-07-02', '12:00' ) ) ) );
+gleich( array_map( static fn( $x ) => array( $x['links'], $x['breite'], $x['schnitt_links'] ), $balken ), array( array( 20.0, 25.0, false ), array( 0.0, 10.0, true ) ), 'Zeitleiste: Lage in Prozent, angeschnitten, außerhalb weg' );
+$sp = hypetech_buchung_zeitleiste_spanne( $standort, '2026-07-01' );
+gleich( array( $utc( $sp[0] ), $utc( $sp[1] ) ), array( '2026-07-01 07:00', '2026-07-01 17:00' ), 'Zeitleiste: Spanne = Öffnungszeit' );
+$sp = hypetech_buchung_zeitleiste_spanne( $standort, '2026-03-31' );
+gleich( array( $utc( $sp[0] ), $utc( $sp[1] ) ), array( '2026-03-31 06:00', '2026-03-31 18:00' ), 'Zeitleiste: geschlossen 08–20 Uhr' );
 
 echo $fehler ? "{$fehler} von {$anzahl} PHP-Prüfungen fehlgeschlagen.\n" : "{$anzahl} PHP-Prüfungen bestanden.\n";
 exit( $fehler ? 1 : 0 );

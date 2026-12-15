@@ -1,0 +1,65 @@
+/* HYPE:TECH Buchung – Backend. Farben nie allein: Status immer mit Text, Balken mit Muster. */
+.htb-admin .htb-klein { color: #50575e; font-size: 12px; }
+.htb-admin .htb-filter { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin: 12px 0; }
+.htb-admin .htb-filter label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.htb-admin .htb-hinweis-offen { background: #fcf9e8; border-left: 4px solid #dba617; padding: 8px 12px; }
+.htb-admin .htb-inline { display: inline; }
+.htb-admin .htb-aktionen { white-space: nowrap; }
+.htb-admin .htb-liste tr.htb-offen td:first-child { box-shadow: inset 4px 0 0 #dba617; }
+
+.htb-status { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; }
+.htb-status--angefragt { color: #8a6100; background: #fcf9e8; }
+.htb-status--bestaetigt { color: #00661f; background: #edfaef; }
+.htb-status--abgelehnt, .htb-status--abgesagt { color: #a00; background: #fcf0f1; }
+.htb-status--storniert, .htb-status--verfallen, .htb-status--erledigt { color: #50575e; background: #f6f7f7; }
+
+.htb-spalten { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 24px; align-items: start; }
+@media (max-width: 960px) { .htb-spalten { grid-template-columns: 1fr; } }
+.htb-daten th { width: 32%; font-weight: 600; }
+.htb-kasten { background: #fff; border: 1px solid #c3c4c7; padding: 4px 16px 8px; margin-bottom: 16px; }
+.htb-kasten h2 { font-size: 15px; }
+.htb-kasten--gefahr { border-color: #d63638; }
+.htb-knoepfe { display: flex; gap: 8px; flex-wrap: wrap; }
+.htb-feld label, .htb-feld legend { display: block; font-weight: 600; margin-bottom: 4px; }
+.htb-feld label input[type="checkbox"], .htb-feld label input[type="radio"] { margin-right: 4px; }
+fieldset.htb-feld label { display: inline-block; font-weight: 400; margin-right: 16px; }
+.htb-reihe { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.htb-formular { max-width: 720px; }
+
+/* Zeitfelder je Tarifart (ohne JS über data-art). */
+.htb-zeitfelder[data-art="mehrtag"] .htb-nur-zeit,
+.htb-zeitfelder:not([data-art="slot"]) .htb-nur-slot,
+.htb-zeitfelder:not([data-art="mehrtag"]) .htb-nur-mehrtag { display: none; }
+
+/* Zeitleiste */
+.htb-tagwahl { align-items: center; }
+.htb-tagtitel { margin-top: 8px; }
+.htb-zeitleiste { background: #fff; border: 1px solid #c3c4c7; overflow-x: auto; }
+.htb-zeile { display: grid; grid-template-columns: 140px minmax(600px, 1fr); border-top: 1px solid #f0f0f1; }
+.htb-zeile--typ { border-top-color: #c3c4c7; }
+.htb-zeile--skala { border-top: 0; }
+.htb-zeile__name { padding: 8px; font-weight: 600; display: flex; flex-direction: column; justify-content: center; }
+.htb-zeile__spur { position: relative; height: 40px; background-image: repeating-linear-gradient(90deg, transparent 0, transparent calc(100% - 1px), #f0f0f1 calc(100% - 1px)); }
+.htb-zeile--skala .htb-zeile__spur { height: 22px; background: none; }
+.htb-stunde { position: absolute; top: 4px; padding-left: 3px; border-left: 1px solid #c3c4c7; font-size: 11px; line-height: 14px; color: #50575e; }
+.htb-balken { position: absolute; top: 6px; bottom: 6px; box-sizing: border-box; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; line-height: 26px; padding: 0 4px; border-radius: 3px; text-decoration: none; }
+.htb-balken--zu { top: 0; bottom: 0; border-radius: 0; background: #f0f0f1; }
+.htb-balken--bestaetigt { background: #2271b1; color: #fff; border: 1px solid #135e96; z-index: 2; }
+.htb-balken--angefragt { background: #fcf9e8; color: #3c2c00; border: 2px dashed #dba617; z-index: 2; }
+.htb-balken--puffer { background: repeating-linear-gradient(135deg, #c3c4c7 0 4px, #fff 4px 8px); border-radius: 0; z-index: 1; padding: 0; }
+.htb-balken--sperre { background: repeating-linear-gradient(45deg, #8c8f94 0 6px, #a7aaad 6px 12px); color: #fff; z-index: 1; }
+a.htb-balken:hover, a.htb-balken:focus { outline: 2px solid #1d2327; }
+.htb-legende { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.htb-legende i { display: inline-block; width: 18px; height: 12px; vertical-align: middle; position: static; box-sizing: border-box; border: 1px solid #a7aaad; }
+.htb-legende i.htb-balken--angefragt { border: 2px dashed #dba617; }
+.htb-tagesliste li { margin-bottom: 6px; }
+.htb-listentitel { margin-top: 20px; }
+
+/* Stammdaten */
+.htb-art-felder tbody[hidden] { display: none; }
+.htb-bild img { max-width: 80px; height: auto; vertical-align: middle; }
+.htb-mail { background: #fff; border: 1px solid #c3c4c7; margin-bottom: 8px; padding: 0 12px; }
+.htb-mail summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+.htb-mail fieldset { margin-bottom: 12px; }
+.htb-mail legend { font-weight: 600; }
+.htb-boote input[type="text"] { width: 100%; }

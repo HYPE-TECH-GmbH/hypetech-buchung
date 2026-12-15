@@ -201,7 +201,7 @@ function hypetech_buchung_rest_katalog(): WP_REST_Response {
 	$typen     = $wpdb->get_results( 'SELECT t.id, t.standort_id, t.bild_id, t.daten, COUNT(b.id) AS boote FROM `' . hypetech_buchung_tabelle( 'bootstypen' ) . '` t JOIN `' . hypetech_buchung_tabelle( 'boote' ) . '` b ON b.typ_id = t.id AND b.aktiv = 1 WHERE t.aktiv = 1 GROUP BY t.id ORDER BY t.sortierung, t.id', ARRAY_A );
 	$tarife    = $wpdb->get_results( 'SELECT id, typ_id, daten FROM `' . hypetech_buchung_tabelle( 'tarife' ) . '` WHERE aktiv = 1 ORDER BY sortierung, id', ARRAY_A );
 	// phpcs:enable
-	$aus = array( 'standorte' => array(), 'bootstypen' => array(), 'token' => hypetech_buchung_zeit_token() );
+	$aus = array( 'standorte' => array(), 'bootstypen' => array(), 'token' => hypetech_buchung_zeit_token(), 'telefon_pflicht' => (bool) hypetech_buchung_einstellungen()['telefon_pflicht'] );
 	foreach ( $standorte as $z ) {
 		$s                   = (array) json_decode( $z['daten'], true );
 		$aus['standorte'][] = array(

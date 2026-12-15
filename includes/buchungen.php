@@ -10,6 +10,7 @@
  * Haken für spätere Teile:
  * - do_action( 'hypetech_buchung_neu', $id )                            nach dem Anlegen
  * - do_action( 'hypetech_buchung_status', $id, $alt, $neu, $durch, $text ) nach jedem Statuswechsel
+ * - do_action( 'hypetech_buchung_verschoben', $id, $alt, $text )          nach einer Zeitänderung durch den Betreiber (alte Zeile)
  * - do_action( 'hypetech_buchung_geaendert', $id )                       nach jeder Änderung der Belegung (Cache)
  *
  * @package HypetechBuchung
@@ -26,7 +27,7 @@ const HYPETECH_BUCHUNG_SPERRE_S = 5;
 function hypetech_buchung_einstellungen(): array {
 	return wp_parse_args(
 		(array) get_option( 'hypetech_buchung_einstellungen', array() ),
-		array( 'bestaetigen_h' => 24, 'verfallen_h' => 48, 'storno_h' => 24, 'loeschen_monate' => 12, 'max_offen' => 3 )
+		array( 'bestaetigen_h' => 24, 'verfallen_h' => 48, 'storno_h' => 24, 'loeschen_monate' => 12, 'max_offen' => 3, 'telefon_pflicht' => 0 )
 	);
 }
 
@@ -44,6 +45,7 @@ function hypetech_buchung_fehler( string $code ): WP_Error {
 		'belegt'     => __( 'Das gewählte Boot ist zu dieser Zeit belegt.', 'hypetech-buchung' ),
 		'personen'   => __( 'So viele Personen sind auf diesem Boot nicht erlaubt.', 'hypetech-buchung' ),
 		'kontakt'    => __( 'Bitte Name und eine gültige Mailadresse angeben.', 'hypetech-buchung' ),
+		'telefon'    => __( 'Bitte eine Telefonnummer angeben.', 'hypetech-buchung' ),
 		'sperre'     => __( 'Gerade wird viel gebucht. Bitte in einem Moment noch einmal versuchen.', 'hypetech-buchung' ),
 		'speichern'  => __( 'Die Buchung konnte nicht gespeichert werden.', 'hypetech-buchung' ),
 		'unbekannt'  => __( 'Buchung nicht gefunden.', 'hypetech-buchung' ),
@@ -199,6 +201,9 @@ function hypetech_buchung_anlegen( array $e ) {
 	$mail = sanitize_email( (string) ( $e['mail'] ?? '' ) );
 	if ( '' === $name || ( ( ! $betreiber || '' !== $mail ) && ! is_email( $mail ) ) ) {
 		return hypetech_buchung_fehler( 'kontakt' );
+	}
+	if ( ! $betreiber && hypetech_buchung_einstellungen()['telefon_pflicht'] && '' === trim( (string) ( $e['telefon'] ?? '' ) ) ) {
+		return hypetech_buchung_fehler( 'telefon' );
 	}
 	$personen = (int) ( $e['personen'] ?? 1 );
 	if ( $personen < 1 || $personen > $typ['personen_max'] ) {
@@ -456,4 +461,136 @@ function hypetech_buchung_umbuchen( int $id, int $boot_id, string $durch ) {
 	hypetech_buchung_protokoll( $id, 'umgebucht', $durch, ( $namen[ $b['boot_id'] ] ?? '#' . $b['boot_id'] ) . ' → ' . $namen[ $boot_id ] );
 	do_action( 'hypetech_buchung_geaendert', $id );
 	return true;
+}
+
+/**
+ * Zeit einer Buchung ändern (nur Betreiber). Die neue Zeit muss wie beim Anlegen ein angebotener Kandidat
+ * des Tarifs sein; Vorlauf gilt nicht, nur die Vergangenheit ist ausgeschlossen. Das bisherige Boot bleibt,
+ * wenn es frei ist, sonst wird wie beim Anlegen zugeteilt; mit $e['boot'] ein festes Boot. Puffer und Richtpreis
+ * werden neu berechnet.
+ *
+ * @param array  $e    start+dauer (slot), start (halbtag/tag) oder von+bis (mehrtag); optional boot.
+ * @param string $text Optionaler Text an den Kunden (nur für die Mail).
+ * @return true|WP_Error
+ */
+function hypetech_buchung_verschieben( int $id, array $e, string $durch, string $text = '' ) {
+	global $wpdb;
+	$b = hypetech_buchung_laden( $id );
+	if ( ! $b ) {
+		return hypetech_buchung_fehler( 'unbekannt' );
+	}
+	if ( 'betreiber' !== hypetech_buchung_rolle( $durch ) ) {
+		return hypetech_buchung_fehler( 'rolle' );
+	}
+	if ( ! in_array( $b['status'], HYPETECH_BUCHUNG_STATUS_BELEGT, true ) ) {
+		return hypetech_buchung_fehler( 'status' );
+	}
+	$kontext = hypetech_buchung_kontext( $b['typ_id'], $b['tarif_id'] );
+	if ( is_wp_error( $kontext ) ) {
+		return $kontext;
+	}
+	list( 'standort' => $standort, 'typ' => $typ, 'tarif' => $tarif, 'boote' => $boote ) = $kontext;
+	$k = hypetech_buchung_kandidat_finden( $standort, $tarif, $e );
+	if ( is_wp_error( $k ) ) {
+		return $k;
+	}
+	$standort['vorlauf_min'] = 0;
+	$standort['vorlauf_max'] = 3650;
+	$wunsch                  = (int) ( $e['boot'] ?? 0 );
+	if ( $wunsch && ! isset( $boote[ $wunsch ] ) ) {
+		return hypetech_buchung_fehler( 'stammdaten' );
+	}
+	$preis = hypetech_buchung_preis( $tarif, $standort, $k );
+
+	if ( ! hypetech_buchung_sperren( $typ['id'] ) ) {
+		return hypetech_buchung_fehler( 'sperre' );
+	}
+	try {
+		$belegt = hypetech_buchung_belegungen( array_keys( $boote ), $standort['id'], $k['start'] - HYPETECH_BUCHUNG_TAG_S, $k['ende'] + HYPETECH_BUCHUNG_TAG_S, $id );
+		$r      = 'voll';
+		// Reihenfolge: festes Boot, sonst erst das bisherige, dann beste Zuteilung über alle.
+		$versuche = $wunsch ? array( array( $wunsch ) ) : array( array( $b['boot_id'] ), array_keys( $belegt ) );
+		foreach ( $versuche as $ids ) {
+			$r = hypetech_buchung_pruefen( $standort, $typ, array_intersect_key( $belegt, array_flip( $ids ) ), $k, time() );
+			if ( is_array( $r ) ) {
+				break;
+			}
+		}
+		if ( is_string( $r ) ) {
+			return hypetech_buchung_fehler( 'voll' === $r && $wunsch ? 'belegt' : $r );
+		}
+		$geaendert = $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			hypetech_buchung_tabelle( 'buchungen' ),
+			array(
+				'boot_id'      => $r['boot'],
+				'start'        => $k['start'],
+				'ende'         => $k['ende'],
+				'puffer_vor'   => $r['puffer'][0],
+				'puffer_nach'  => $r['puffer'][1],
+				'preis'        => $preis['summe'],
+				'preis_posten' => (string) wp_json_encode( $preis['posten'], JSON_UNESCAPED_UNICODE ),
+			),
+			array( 'id' => $id, 'start' => $b['start'], 'ende' => $b['ende'], 'boot_id' => $b['boot_id'], 'status' => $b['status'] )
+		);
+	} finally {
+		hypetech_buchung_entsperren( $typ['id'] );
+	}
+	if ( 1 !== $geaendert ) {
+		return hypetech_buchung_fehler( 'konflikt' );
+	}
+	$tz = $standort['zeitzone'];
+	hypetech_buchung_protokoll( $id, 'verschoben', $durch, hypetech_buchung_kurzzeit( $b['start'], $tz ) . ' → ' . hypetech_buchung_kurzzeit( $k['start'], $tz ) . ', ' . $boote[ $r['boot'] ] );
+	do_action( 'hypetech_buchung_verschoben', $id, $b, sanitize_textarea_field( $text ) );
+	do_action( 'hypetech_buchung_geaendert', $id );
+	return true;
+}
+
+/**
+ * Kurze Ortszeit für Protokoll und Listen, z. B. „18.05.2027 10:00“.
+ */
+function hypetech_buchung_kurzzeit( int $ts, string $tz ): string {
+	return ( new DateTimeImmutable( '@' . $ts ) )->setTimezone( new DateTimeZone( $tz ) )->format( 'd.m.Y H:i' );
+}
+
+/**
+ * Sperrzeit anlegen (Wartung, Wetter, Veranstaltung). boot_id = 0: alle Boote des Standorts.
+ * Bestehende Buchungen bleiben unberührt; die Antwort nennt die betroffenen, damit der Betreiber sie absagen
+ * oder umbuchen kann.
+ *
+ * @return array{id:int,betroffen:int[]}|WP_Error
+ */
+function hypetech_buchung_sperrzeit_anlegen( int $boot_id, int $standort_id, int $start, int $ende, string $grund ) {
+	global $wpdb;
+	if ( $ende <= $start || ( ! $boot_id && ! $standort_id ) ) {
+		return new WP_Error( 'hypetech_buchung_sperrzeit', __( 'Bitte einen gültigen Zeitraum und ein Boot oder einen Standort wählen.', 'hypetech-buchung' ), array( 'code' => 'zeit' ) );
+	}
+	if ( $boot_id ) {
+		$standort_id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT standort_id FROM `' . hypetech_buchung_tabelle( 'boote' ) . '` WHERE id = %d', $boot_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+	}
+	$ok = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		hypetech_buchung_tabelle( 'sperrzeiten' ),
+		array( 'boot_id' => $boot_id, 'standort_id' => $standort_id, 'start' => $start, 'ende' => $ende, 'grund' => mb_substr( sanitize_text_field( $grund ), 0, 190 ), 'quelle' => 'manuell' )
+	);
+	if ( ! $ok ) {
+		return hypetech_buchung_fehler( 'speichern' );
+	}
+	$id     = (int) $wpdb->insert_id;
+	$status = "'" . implode( "','", HYPETECH_BUCHUNG_STATUS_BELEGT ) . "'";
+	$wo     = $boot_id ? $wpdb->prepare( 'boot_id = %d', $boot_id ) : $wpdb->prepare( 'standort_id = %d', $standort_id );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+	$betroffen = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM `' . hypetech_buchung_tabelle( 'buchungen' ) . "` WHERE {$wo} AND status IN ($status) AND start - puffer_vor < %d AND ende + puffer_nach > %d ORDER BY start", $ende, $start ) );
+	do_action( 'hypetech_buchung_geaendert', 0 );
+	return array( 'id' => $id, 'betroffen' => array_map( 'intval', $betroffen ) );
+}
+
+/**
+ * Sperrzeit löschen (nur manuell angelegte; Google-Belegt-Zeiten verwaltet der Abgleich).
+ */
+function hypetech_buchung_sperrzeit_loeschen( int $id ): bool {
+	global $wpdb;
+	$ok = (bool) $wpdb->delete( hypetech_buchung_tabelle( 'sperrzeiten' ), array( 'id' => $id, 'quelle' => 'manuell' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( $ok ) {
+		do_action( 'hypetech_buchung_geaendert', 0 );
+	}
+	return $ok;
 }
