@@ -22,6 +22,7 @@ const HYPETECH_BUCHUNG_MAILS_WIEDERHOLBAR = array( 'kunde.geaendert' );
 /**
  * Standardvorlagen. Schlüssel: kunde.* an den Kunden (Sprache der Buchung), betreiber.* an den Standort.
  * Zeilen, die nur aus einem leeren Platzhalter bestehen, fallen weg.
+ * de_du: Kundenmails in Du-Form (Einstellung anrede = du).
  */
 function hypetech_buchung_mail_vorlagen(): array {
 	$fuss_de = "\n\nViele Grüße\n{firma}\n{website}";
@@ -33,34 +34,42 @@ function hypetech_buchung_mail_vorlagen(): array {
 	return array(
 		'kunde.eingang'      => array(
 			'de' => array( 'Ihre Anfrage {nummer} bei {firma}', "Guten Tag {name},\n\nvielen Dank für Ihre Reservierungsanfrage. Wir prüfen sie und melden uns so bald wie möglich mit einer Bestätigung. Bis dahin ist der Termin für Sie vorgemerkt; verbindlich wird er erst mit unserer Bestätigung.\n\n{$daten_de}\n\nAnfrage ansehen oder zurückziehen:\n{link}{$fuss_de}" ),
+			'de_du' => array( 'Deine Anfrage {nummer} bei {firma}', "Hallo {name},\n\nvielen Dank für deine Reservierungsanfrage. Wir prüfen sie und melden uns so bald wie möglich mit einer Bestätigung. Bis dahin ist der Termin für dich vorgemerkt; verbindlich wird er erst mit unserer Bestätigung.\n\n{$daten_de}\n\nAnfrage ansehen oder zurückziehen:\n{link}{$fuss_de}" ),
 			'en' => array( 'Your request {nummer} at {firma}', "Hello {name},\n\nthank you for your reservation request. We will check it and get back to you with a confirmation as soon as possible. Until then the date is held for you; it becomes binding only with our confirmation.\n\n{$daten_en}\n\nView or withdraw your request:\n{link}{$fuss_en}" ),
 		),
 		'kunde.bestaetigt'   => array(
 			'de' => array( 'Bestätigt: Ihre Buchung {nummer} bei {firma}', "Guten Tag {name},\n\nIhre Buchung ist bestätigt. Wir freuen uns auf Sie!\n\n{$daten_de}\n\n{text}\n\nDen Termin finden Sie im Anhang als Kalenderdatei. Stornieren können Sie bis {storno_bis} über diesen Link, danach melden Sie sich bitte direkt bei uns:\n{link}{$fuss_de}" ),
+			'de_du' => array( 'Bestätigt: Deine Buchung {nummer} bei {firma}', "Hallo {name},\n\ndeine Buchung ist bestätigt. Wir freuen uns auf dich!\n\n{$daten_de}\n\n{text}\n\nDen Termin findest du im Anhang als Kalenderdatei. Stornieren kannst du bis {storno_bis} über diesen Link, danach melde dich bitte direkt bei uns:\n{link}{$fuss_de}" ),
 			'en' => array( 'Confirmed: your booking {nummer} at {firma}', "Hello {name},\n\nyour booking is confirmed. We look forward to seeing you!\n\n{$daten_en}\n\n{text}\n\nThe attached calendar file contains the date. You can cancel until {storno_bis} using this link; after that, please contact us directly:\n{link}{$fuss_en}" ),
 		),
 		'kunde.abgelehnt'    => array(
 			'de' => array( 'Ihre Anfrage {nummer} bei {firma}', "Guten Tag {name},\n\nleider können wir Ihre Anfrage für {zeitraum} nicht bestätigen.\n\n{text}\n\nGerne können Sie einen anderen Termin anfragen.{$fuss_de}" ),
+			'de_du' => array( 'Deine Anfrage {nummer} bei {firma}', "Hallo {name},\n\nleider können wir deine Anfrage für {zeitraum} nicht bestätigen.\n\n{text}\n\nGerne kannst du einen anderen Termin anfragen.{$fuss_de}" ),
 			'en' => array( 'Your request {nummer} at {firma}', "Hello {name},\n\nunfortunately we cannot confirm your request for {zeitraum}.\n\n{text}\n\nYou are welcome to request another date.{$fuss_en}" ),
 		),
 		'kunde.storniert'    => array(
 			'de' => array( 'Storniert: {nummer} bei {firma}', "Guten Tag {name},\n\nIhre Buchung bzw. Anfrage {nummer} für {zeitraum} ist storniert. Der Termin ist wieder freigegeben.{$fuss_de}" ),
+			'de_du' => array( 'Storniert: {nummer} bei {firma}', "Hallo {name},\n\ndeine Buchung bzw. Anfrage {nummer} für {zeitraum} ist storniert. Der Termin ist wieder freigegeben.{$fuss_de}" ),
 			'en' => array( 'Cancelled: {nummer} at {firma}', "Hello {name},\n\nyour booking or request {nummer} for {zeitraum} has been cancelled. The date has been released.{$fuss_en}" ),
 		),
 		'kunde.abgesagt'     => array(
 			'de' => array( 'Absage: Ihre Buchung {nummer} bei {firma}', "Guten Tag {name},\n\nleider müssen wir Ihre Buchung {nummer} für {zeitraum} absagen.\n\n{text}\n\nBitte entschuldigen Sie die Umstände. Gerne können Sie einen neuen Termin anfragen.{$fuss_de}" ),
+			'de_du' => array( 'Absage: Deine Buchung {nummer} bei {firma}', "Hallo {name},\n\nleider müssen wir deine Buchung {nummer} für {zeitraum} absagen.\n\n{text}\n\nBitte entschuldige die Umstände. Gerne kannst du einen neuen Termin anfragen.{$fuss_de}" ),
 			'en' => array( 'Cancellation: your booking {nummer} at {firma}', "Hello {name},\n\nunfortunately we have to cancel your booking {nummer} for {zeitraum}.\n\n{text}\n\nWe apologise for the inconvenience. You are welcome to request a new date.{$fuss_en}" ),
 		),
 		'kunde.verfallen'    => array(
 			'de' => array( 'Ihre Anfrage {nummer} bei {firma}', "Guten Tag {name},\n\nIhre Anfrage {nummer} für {zeitraum} konnten wir leider nicht rechtzeitig bestätigen. Der Termin ist deshalb wieder freigegeben. Gerne können Sie erneut anfragen oder uns direkt kontaktieren.{$fuss_de}" ),
+			'de_du' => array( 'Deine Anfrage {nummer} bei {firma}', "Hallo {name},\n\ndeine Anfrage {nummer} für {zeitraum} konnten wir leider nicht rechtzeitig bestätigen. Der Termin ist deshalb wieder freigegeben. Gerne kannst du erneut anfragen oder dich direkt bei uns melden.{$fuss_de}" ),
 			'en' => array( 'Your request {nummer} at {firma}', "Hello {name},\n\nunfortunately we could not confirm your request {nummer} for {zeitraum} in time, so the date has been released. You are welcome to request again or contact us directly.{$fuss_en}" ),
 		),
 		'kunde.geaendert'    => array(
 			'de' => array( 'Geändert: Ihre Buchung {nummer} bei {firma}', "Guten Tag {name},\n\nwir haben den Termin Ihrer Buchung bzw. Anfrage geändert. So sieht sie jetzt aus:\n\n{$daten_de}\n\n{text}\n\nBuchung ansehen:\n{link}{$fuss_de}" ),
+			'de_du' => array( 'Geändert: Deine Buchung {nummer} bei {firma}', "Hallo {name},\n\nwir haben den Termin deiner Buchung bzw. Anfrage geändert. So sieht sie jetzt aus:\n\n{$daten_de}\n\n{text}\n\nBuchung ansehen:\n{link}{$fuss_de}" ),
 			'en' => array( 'Changed: your booking {nummer} at {firma}', "Hello {name},\n\nwe have changed the date of your booking or request. This is how it looks now:\n\n{$daten_en}\n\n{text}\n\nView your booking:\n{link}{$fuss_en}" ),
 		),
 		'kunde.erinnerung'   => array(
 			'de' => array( 'Erinnerung: Ihre Buchung {nummer} bei {firma}', "Guten Tag {name},\n\nwir erinnern Sie an Ihre Buchung:\n\n{$daten_de}\n\nBuchung ansehen:\n{link}{$fuss_de}" ),
+			'de_du' => array( 'Erinnerung: Deine Buchung {nummer} bei {firma}', "Hallo {name},\n\nwir erinnern dich an deine Buchung:\n\n{$daten_de}\n\nBuchung ansehen:\n{link}{$fuss_de}" ),
 			'en' => array( 'Reminder: your booking {nummer} at {firma}', "Hello {name},\n\nthis is a reminder of your booking:\n\n{$daten_en}\n\nView your booking:\n{link}{$fuss_en}" ),
 		),
 		'betreiber.neu'      => array(
@@ -83,12 +92,27 @@ function hypetech_buchung_mail_vorlagen(): array {
 }
 
 /**
+ * Wortwahl der Website (Einstellung begriff): „buchen“ statt „reservieren“ in den deutschen Standardtexten.
+ */
+function hypetech_buchung_begriff( string $text ): string {
+	if ( 'buchen' !== hypetech_buchung_einstellungen()['begriff'] ) {
+		return $text;
+	}
+	return str_replace( array( 'Online-Reservierung', 'Jetzt reservieren', 'Reservierungsanfrage', 'Reservierung', 'reservieren' ), array( 'Online-Buchung', 'Jetzt buchen', 'Buchungsanfrage', 'Buchung', 'buchen' ), $text );
+}
+
+/**
  * Vorlage mit Überschreibungen aus dem Backend.
  *
  * @return array{0:string,1:string} [betreff, text]
  */
 function hypetech_buchung_mail_vorlage( string $vorlage, string $sprache ): array {
-	$standard = hypetech_buchung_mail_vorlagen()[ $vorlage ][ $sprache ] ?? array( '', '' );
+	$alle     = hypetech_buchung_mail_vorlagen()[ $vorlage ] ?? array();
+	$einst    = hypetech_buchung_einstellungen();
+	$standard = ( 'de' === $sprache && 'du' === $einst['anrede'] ? ( $alle['de_du'] ?? null ) : null ) ?? $alle[ $sprache ] ?? array( '', '' );
+	if ( 'de' === $sprache ) {
+		$standard = array_map( 'hypetech_buchung_begriff', $standard );
+	}
 	$eigen    = (array) ( get_option( 'hypetech_buchung_mails', array() )[ $vorlage ][ $sprache ] ?? array() );
 	return array(
 		'' !== trim( (string) ( $eigen[0] ?? '' ) ) ? (string) $eigen[0] : $standard[0],

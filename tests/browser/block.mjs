@@ -53,6 +53,7 @@ pruefe(await p.$eval('.htb__karte--belegung .htb__unsichtbar', (e) => /\d\d:\d\d
 pruefe(/Boot \d/.test(await p.$eval('.htb', (e) => e.textContent)), false, 'keine Bootsanzahl sichtbar');
 if (await p.$('input[name="htb-dauer"]')) {
 	pruefe(await p.$eval('input[name="htb-dauer"]:checked', (e) => !e.disabled), true, 'kürzeste freie Dauer vorgewählt');
+	pruefe(await p.$$eval('.htb__kachel-titel .htb__nowrap', (x) => x.length > 0 && x.every((e) => e.getClientRects().length === 1)), true, 'Dauer und Preis in den Kacheln ohne Umbruch');
 	if (await p.$('.htb__tipp')) {
 		const vorher = await p.$eval('input[name="htb-dauer"]:checked', (e) => +e.value);
 		await p.click('.htb__tipp button');

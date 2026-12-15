@@ -104,6 +104,7 @@
 	box-shadow: inset 0 0 0 1px var(--htb-akzent), 0 4px 14px color-mix(in srgb, var(--htb-akzent) 14%, transparent);
 }
 .htb__kachel-titel { font-family: var(--htb-titel-schrift); font-weight: 750; font-size: 1.05rem; line-height: 1.2; letter-spacing: -.01em; }
+.htb__nowrap { white-space: nowrap; }
 .htb__kachel-zusatz { font-size: .84rem; color: var(--htb-leise); }
 .htb__ersparnis { font-size: .84rem; font-weight: 650; color: var(--htb-gut); }
 .htb__wahl.is-aus .htb__kachel { cursor: not-allowed; background: none; border-style: dashed; }

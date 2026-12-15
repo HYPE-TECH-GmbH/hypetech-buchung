@@ -35,11 +35,12 @@ function hypetech_buchung_link_seite(): void {
 	}
 	$sprache = $ist_betreiber || ! $b ? hypetech_buchung_sprache_seite() : hypetech_buchung_sprache( $b['sprache'] );
 	$t       = static fn( string $de, string $en ) => 'en' === $sprache ? $en : $de;
+	$du      = ! $ist_betreiber && 'du' === hypetech_buchung_einstellungen()['anrede'];
 	$hier    = $ist_betreiber ? hypetech_buchung_link( 'betreiber', $betreiber ) : hypetech_buchung_link( 'kunde', $kunde );
 
 	if ( ! $b ) {
 		status_header( 404 );
-		hypetech_buchung_link_ausgeben( $t( 'Link ungültig', 'Invalid link' ), '<p>' . esc_html( $ist_betreiber ? $t( 'Dieser Link ist ungültig oder abgelaufen (gültig bis Buchungsbeginn). Bitte im Backend entscheiden.', 'This link is invalid or has expired (valid until the booking starts). Please decide in the backend.' ) : $t( 'Dieser Link ist ungültig oder nicht mehr verfügbar. Bitte wenden Sie sich direkt an uns.', 'This link is invalid or no longer available. Please contact us directly.' ) ) . '</p>', $sprache );
+		hypetech_buchung_link_ausgeben( $t( 'Link ungültig', 'Invalid link' ), '<p>' . esc_html( $ist_betreiber ? $t( 'Dieser Link ist ungültig oder abgelaufen (gültig bis Buchungsbeginn). Bitte im Backend entscheiden.', 'This link is invalid or has expired (valid until the booking starts). Please decide in the backend.' ) : $t( $du ? 'Dieser Link ist ungültig oder nicht mehr verfügbar. Bitte melde dich direkt bei uns.' : 'Dieser Link ist ungültig oder nicht mehr verfügbar. Bitte wenden Sie sich direkt an uns.', 'This link is invalid or no longer available. Please contact us directly.' ) ) . '</p>', $sprache );
 	}
 
 	$meldung = '';
@@ -91,7 +92,7 @@ function hypetech_buchung_link_seite(): void {
 	$texte  = array(
 		'bestaetigen' => $t( 'Die Buchung ist bestätigt. Der Kunde bekommt eine Mail mit Kalenderdatei.', 'The booking is confirmed. The customer receives an email with a calendar file.' ),
 		'ablehnen'    => $t( 'Die Anfrage ist abgelehnt. Der Kunde wurde informiert, der Termin ist wieder frei.', 'The request has been declined. The customer has been informed and the date is free again.' ),
-		'stornieren'  => $t( 'Ihre Buchung ist storniert. Sie bekommen eine Bestätigung per Mail.', 'Your booking has been cancelled. You will receive a confirmation by email.' ),
+		'stornieren'  => $t( $du ? 'Deine Buchung ist storniert. Du bekommst eine Bestätigung per Mail.' : 'Ihre Buchung ist storniert. Sie bekommen eine Bestätigung per Mail.', 'Your booking has been cancelled. You will receive a confirmation by email.' ),
 	);
 	if ( isset( $texte[ $fertig ] ) ) {
 		$html .= '<p class="ok" role="status">' . esc_html( $texte[ $fertig ] ) . '</p>';
@@ -123,10 +124,10 @@ function hypetech_buchung_link_seite(): void {
 		$bis   = hypetech_buchung_zeitpunkt_text( $v['storno_bis'], $tz, $sprache );
 		$html .= $form( '<input type="hidden" name="aktion" value="stornieren"><p>' . esc_html( sprintf( $t( 'Stornieren ist über dieses Formular bis %s möglich.', 'You can cancel using this form until %s.' ), $bis ) ) . '</p><button type="submit" class="zweit">' . esc_html( 'angefragt' === $v['status'] ? $t( 'Anfrage zurückziehen', 'Withdraw request' ) : $t( 'Buchung stornieren', 'Cancel booking' ) ) . '</button>' );
 	} elseif ( in_array( $v['status'], HYPETECH_BUCHUNG_STATUS_BELEGT, true ) ) {
-		$html .= '<p>' . esc_html( $t( 'Eine Stornierung über diesen Link ist nicht mehr möglich. Bitte wenden Sie sich direkt an uns.', 'Cancelling via this link is no longer possible. Please contact us directly.' ) ) . '</p>';
+		$html .= '<p>' . esc_html( $t( $du ? 'Eine Stornierung über diesen Link ist nicht mehr möglich. Bitte melde dich direkt bei uns.' : 'Eine Stornierung über diesen Link ist nicht mehr möglich. Bitte wenden Sie sich direkt an uns.', 'Cancelling via this link is no longer possible. Please contact us directly.' ) ) . '</p>';
 	}
 
-	hypetech_buchung_link_ausgeben( ( $ist_betreiber ? $t( 'Anfrage', 'Request' ) : $t( 'Ihre Buchung', 'Your booking' ) ) . ' ' . $v['nummer'], $html, $sprache );
+	hypetech_buchung_link_ausgeben( ( $ist_betreiber ? $t( 'Anfrage', 'Request' ) : $t( $du ? 'Deine Buchung' : 'Ihre Buchung', 'Your booking' ) ) . ' ' . $v['nummer'], $html, $sprache );
 }
 
 /**
