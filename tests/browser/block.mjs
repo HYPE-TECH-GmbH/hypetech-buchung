@@ -1,8 +1,8 @@
 // Klicktest des Blocks hypetech/buchung in einer lokalen Umgebung (nie gegen eine Live-Seite: legt eine Anfrage an).
 // Aus einem Kundenprojekt aufrufen (nutzt dessen puppeteer-core):
 //   node ../../hypetech-buchung/tests/browser/block.mjs http://localhost:8896/<seite-mit-block>/ [breite]
-// Ablauf: erster freier Tag per Tastatur → 3 h (sonst erste Dauer) → erste freie Startzeit → Pflichtfelder leer
-// absenden → ausfüllen → prüfen → anfragen → über den Kundenlink wieder zurückziehen.
+// Ablauf: Tastatur im Kalender → vorgewählter erster freier Tag → Hinweis „Auf N Stunden erhöhen“ → erste freie
+// Startzeit → Pflichtfelder leer absenden → ausfüllen → reservieren → über den Kundenlink wieder zurückziehen.
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 
@@ -41,30 +41,47 @@ await p.keyboard.press('ArrowDown');
 pruefe(await p.evaluate(() => document.activeElement.dataset.datum), (() => { const d = new Date(ziel + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 7); return d.toISOString().slice(0, 10); })(), 'Pfeil runter = eine Woche');
 pruefe(await p.$$eval('.htb__tag', (x) => x.every((e) => /, \S/.test(e.getAttribute('aria-label')))), true, 'jeder Tag mit Status als Text');
 
-await p.focus('.htb__tag.is-frei, .htb__tag.is-knapp');
-await p.keyboard.press('Enter');
-await p.waitForSelector('input[name="htb-zeit"], input[name="htb-dauer"]', { timeout: 15000 });
-pruefe(await p.evaluate(() => document.activeElement.tagName), 'H3', 'Fokus auf der Überschrift des neuen Schritts');
-pruefe(await p.$eval('.htb__weiter', (e) => e.disabled), true, 'Weiter erst nach Wahl');
+// Beim Laden ist der erste freie Tag schon gewählt; Dauer, Startzeit und Leiste sind sichtbar.
+await p.waitForSelector('input[name="htb-dauer"], input[name="htb-block"]', { timeout: 15000 });
+pruefe(await p.$$eval('.htb__tag.is-gewaehlt', (x) => x.length), 1, 'erster freier Tag vorgewählt');
+pruefe(await p.$$eval('.htb__karte .htb__titel', (x) => x.map((h) => h.textContent.replace(/^\d+\. /, '')).length >= 4), true, 'Karten Tag, Dauer, Belegung, Daten');
+pruefe(await p.$eval('.htb__senden', (e) => e.getAttribute('aria-disabled')), 'true', 'Reservieren erst nach Wahl');
+await p.click('.htb__senden');
+pruefe(await p.evaluate(() => document.activeElement.tagName), 'H3', 'ohne Wahl: Fokus auf die fehlende Karte');
+pruefe(await p.$eval('.htb__leiste', (e) => e.children.length > 0), true, 'Belegung als Leiste');
+pruefe(await p.$eval('.htb__karte--belegung .htb__unsichtbar', (e) => /\d\d:\d\d–\d\d:\d\d/.test(e.textContent)), true, 'Belegung auch als Text');
+pruefe(/Boot \d/.test(await p.$eval('.htb', (e) => e.textContent)), false, 'keine Bootsanzahl sichtbar');
 if (await p.$('input[name="htb-dauer"]')) {
-	const dauer = (await p.$('input[name="htb-dauer"][value="180"]:not([disabled])')) ? '180' : await p.$eval('input[name="htb-dauer"]:not([disabled])', (e) => e.value);
-	await p.click(`input[name="htb-dauer"][value="${dauer}"] + label`);
+	pruefe(await p.$eval('input[name="htb-dauer"]:checked', (e) => !e.disabled), true, 'kürzeste freie Dauer vorgewählt');
+	if (await p.$('.htb__tipp')) {
+		const vorher = await p.$eval('input[name="htb-dauer"]:checked', (e) => +e.value);
+		await p.click('.htb__tipp button');
+		await new Promise((r) => setTimeout(r, 300));
+		pruefe(await p.$eval('input[name="htb-dauer"]:checked', (e) => +e.value) > vorher, true, 'Hinweis erhöht die Dauer');
+		pruefe(await aktiv(), 'htb-dauer-' + (await p.$eval('input[name="htb-dauer"]:checked', (e) => e.value)), 'Fokus auf der neuen Dauer');
+	}
+	await p.waitForSelector('input[name="htb-start"]');
+	await p.click('input[name="htb-start"] + label');
+} else {
+	await p.click('input[name="htb-block"]:not([disabled]) + label');
 }
-await p.click('input[name="htb-zeit"]:not([disabled]) + label');
-await p.click('.htb__weiter');
+await new Promise((r) => setTimeout(r, 300));
+pruefe(await p.$$eval('.htb__auswahl', (x) => x.length), 1, 'Auswahl in der Leiste');
+pruefe(await p.$eval('.htb__summe', (e) => /\d/.test(e.textContent)), true, 'Preis in der Zusammenfassung');
 
-await p.waitForSelector('#htb-name');
-await p.click('.htb__weiter');
-pruefe(await p.$$eval('[aria-invalid="true"]', (x) => x.map((e) => e.id)), ['htb-personen', 'htb-name', 'htb-mail'], 'Pflichtfelder markiert');
-pruefe(await aktiv(), 'htb-personen', 'Fokus auf dem ersten fehlerhaften Feld');
-await p.select('#htb-personen', '2');
-await p.type('#htb-name', 'Klicktest');
+await p.click('.htb__senden');
+const pflicht = await p.$$eval('[aria-invalid="true"]', (x) => x.map((e) => e.id));
+pruefe(pflicht.slice(0, 2), ['htb-vorname', 'htb-nachname'], 'Pflichtfelder markiert');
+pruefe(await aktiv(), 'htb-vorname', 'Fokus auf dem ersten fehlerhaften Feld');
+await p.type('#htb-vorname', 'Klick');
+await p.type('#htb-nachname', 'Test');
+for (const [id, wert] of [['htb-strasse', 'Teststraße 1'], ['htb-plz', '78462'], ['htb-ort', 'Konstanz'], ['htb-telefon', '07531 0000']]) {
+	if (await p.$('#' + id)) await p.type('#' + id, wert);
+}
 await p.type('#htb-mail', 'klicktest@example.org');
-await p.click('.htb__weiter');
-
-await p.waitForSelector('.htb__liste');
-pruefe(await p.$eval('.htb__summe td', (e) => /\d/.test(e.textContent)), true, 'Summe in der Zusammenfassung');
-await p.click('.htb__weiter');
+await p.select('#htb-personen', '2');
+if (await p.$('#htb-agb')) await p.click('#htb-agb');
+await p.click('.htb__senden');
 await p.waitForSelector('.htb__ok', { timeout: 20000 });
 const fertig = await p.$eval('.htb__ok', (e) => e.textContent);
 pruefe(/B-\d{4}-\d{4}/.test(fertig), true, 'Buchungsnummer angezeigt');

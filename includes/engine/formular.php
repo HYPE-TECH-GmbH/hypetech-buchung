@@ -198,6 +198,9 @@ function hypetech_buchung_tarif_kurzform( array $t ): array {
 		case 'slot':
 			$aus['dauern'] = array_map( 'hypetech_buchung_minuten_stunden', $t['dauern'] );
 			$aus['raster'] = $t['raster'];
+			if ( ! empty( $t['beliebt'] ) ) {
+				$aus['beliebt'] = hypetech_buchung_minuten_stunden( (int) $t['beliebt'] );
+			}
 			break;
 		case 'halbtag':
 			$aus['bloecke'] = hypetech_buchung_fenster_text( $t['bloecke'] );

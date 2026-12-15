@@ -100,9 +100,9 @@ Ereignisse: Anfrage eingegangen (Kunde, Betreiber), bestätigt, abgelehnt, verfa
 
 ## 8. Frontend
 
-Block **`hypetech/buchung`** (Plain-JS ohne Build, wie die Kern-Blöcke, einmal je Seite), Attribute: `standort`, `bootstyp` (optional vorgewählt), `privacyUrl` (leer = Datenschutzseite von WordPress). Weitere Blöcke: `hypetech/bootstypen` (Karten mit „Jetzt reservieren“), später `hypetech/verfuegbarkeit` (Kurzübersicht heute/morgen).
+Block **`hypetech/buchung`** (Plain-JS ohne Build, wie die Kern-Blöcke, einmal je Seite), Attribute: `standort`, `bootstyp` (optional vorgewählt), `privacyUrl` (leer = Datenschutzseite von WordPress). Eine Seite mit Karten (Teil 7b): Tag (erster freier vorgewählt) → Dauer mit Preis, Preis je Stunde, Ersparnis, Schildern „Beliebt“ (Tarif) und „Bestpreis“ (automatisch) und Hinweis auf die nächstlängere Dauer → Startzeit mit Endzeit → Belegung des Tages als Leiste (frei/wenig frei/ausgebucht, keine Bootsanzahl) → Ihre Daten (Vor-/Nachname, Anschrift und AGB je nach Einstellung, Telefon, Mail, Personen, Anmerkung) → „Jetzt reservieren“. Weitere Blöcke: `hypetech/bootstypen` (Karten mit „Jetzt reservieren“), später `hypetech/verfuegbarkeit` (Kurzübersicht heute/morgen).
 
-REST unter `hypetech-buchung/v1`: `GET katalog` (Standorte, Bootstypen, Tarife, Zeit-Token), `GET verfuegbarkeit` (`monat`: Tage mit frei/knapp/voll/zu/vorbei; `datum`: Startzeiten mit frei ja/nein und Preis; `von`/`bis` bei Mehrtag), `GET preis`, `POST anfrage` (Antwort mit Kundenansicht, `token` und `link`), `GET/POST kunde/{token}` (ansehen, stornieren), `GET/POST betreiber/{token}` (ansehen mit Kontaktdaten, bestätigen, ablehnen). Verfügbarkeiten werden 60 s gecacht und bei jeder Buchungsänderung verworfen. Antworten tragen `Cache-Control: no-store` (auch für LiteSpeed). Fehler: `{ ok: false, code, message }`, HTTP 409 bei belegt, 429 bei zu vielen Anfragen. Die Anzahl der Boote wird nie ausgegeben, nur frei ja/nein bzw. knapp.
+REST unter `hypetech-buchung/v1`: `GET katalog` (Standorte, Bootstypen, Tarife, Zeit-Token), `GET verfuegbarkeit` (`monat`: Tage mit frei/knapp/voll/zu/vorbei; `datum`: Startzeiten mit frei ja/nein und Preis, dazu `belegung` als Tagesleiste; `von`/`bis` bei Mehrtag), `GET preis`, `POST anfrage` (Antwort mit Kundenansicht, `token` und `link`), `GET/POST kunde/{token}` (ansehen, stornieren), `GET/POST betreiber/{token}` (ansehen mit Kontaktdaten, bestätigen, ablehnen). Verfügbarkeiten werden 60 s gecacht und bei jeder Buchungsänderung verworfen. Antworten tragen `Cache-Control: no-store` (auch für LiteSpeed). Fehler: `{ ok: false, code, message }`, HTTP 409 bei belegt, 429 bei zu vielen Anfragen. Die Anzahl der Boote wird nie ausgegeben, nur frei ja/nein bzw. knapp.
 
 Barrierearm (Tastatur, Screenreader-Beschriftungen, kein reiner Farbcode für frei/belegt), mobil zuerst, funktioniert ohne Einwilligung (keine Drittanbieter im Frontend).
 
@@ -125,8 +125,9 @@ Claude baut die Erstbefüllung aus dem Briefing (wie Formulare, #29):
 "buchung": {
   "standorte": [{ "schluessel": "hafen", "name": "…", "oeffnungszeiten": { "mo-fr": "10:00-18:00", "sa-so": "09:00-19:00" }, "saison": ["04-01", "10-15"], "bundesland": "BY" }],
   "bootstypen": [{ "schluessel": "e-boot-5", "name": "E-Boot bis 5 Personen", "personen_max": 5, "fuehrerschein": "nein", "puffer_nach": { "fix": 15, "faktor": 0.5, "max": 180 }, "boote": ["Möwe", "Kranich"] }],
-  "tarife": [{ "bootstyp": "*", "art": "slot", "dauern": [1, 2, 3, 4], "raster": 30, "preise": { "stunde": 59 } }],
+  "tarife": [{ "bootstyp": "*", "art": "slot", "dauern": [1, 2, 3, 4], "raster": 30, "beliebt": 3, "preise": { "stunde": 59 } }],
   "extras": [],
+  "formular": { "telefon": false, "adresse": true, "agb": "/agb/" },
   "fristen": { "bestaetigen_h": 24, "verfallen_h": 48, "storno_h": 24, "max_offen": 3 },
   "loeschen_monate": 12
 }

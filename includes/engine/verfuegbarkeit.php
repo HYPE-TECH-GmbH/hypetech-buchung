@@ -237,6 +237,75 @@ function hypetech_buchung_tag_angebote( array $standort, array $typ, array $tari
 }
 
 /**
+ * Belegung eines Tages als eine Leiste für den Bootstyp, ohne Bootsanzahl (Entscheidung Teil 5: die
+ * Flottengröße bleibt intern). Abschnitte von der ersten Öffnung bis zum letzten Schluss mit Stufe
+ * frei, knapp (nur noch ein Boot oder weniger als ein Drittel frei), voll, zu (Pause zwischen
+ * Öffnungsfenstern) oder vorbei (vor jetzt + Vorlauf). Belegungen enthalten ihren Puffer.
+ *
+ * @param array $boote Boot-ID => [[von, bis], …] (Zeitstempel).
+ * @return array{von:int,bis:int,abschnitte:array} Minuten ab Ortsmitternacht; abschnitte [['von','bis','stufe'], …]
+ */
+function hypetech_buchung_tag_belegung( array $standort, array $boote, string $datum, int $jetzt ): array {
+	$fenster = hypetech_buchung_tag_fenster( $standort, $datum );
+	if ( ! $fenster ) {
+		return array( 'von' => 0, 'bis' => 0, 'abschnitte' => array() );
+	}
+	$tag_von = $fenster[0][0];
+	$tag_bis = $fenster[ count( $fenster ) - 1 ][1];
+	$grenze  = $jetzt + $standort['vorlauf_min'] * 60;
+	$punkte  = array( $tag_von, $tag_bis, $grenze );
+	foreach ( $fenster as list( $a, $b ) ) {
+		$punkte[] = $a;
+		$punkte[] = $b;
+	}
+	foreach ( $boote as $belegungen ) {
+		foreach ( $belegungen as list( $a, $b ) ) {
+			$punkte[] = $a;
+			$punkte[] = $b;
+		}
+	}
+	$punkte = array_values( array_unique( array_filter( $punkte, static fn( $p ) => $p >= $tag_von && $p <= $tag_bis ) ) );
+	sort( $punkte );
+
+	$n          = count( $boote );
+	$tz         = $standort['zeitzone'];
+	$minute     = static fn( int $ts ): int => (int) round( ( $ts - hypetech_buchung_ts( $datum, 0, $tz ) ) / 60 );
+	$abschnitte = array();
+	for ( $i = 0; $i < count( $punkte ) - 1; $i++ ) {
+		$p    = $punkte[ $i ];
+		$q    = $punkte[ $i + 1 ];
+		$offen = false;
+		foreach ( $fenster as list( $a, $b ) ) {
+			$offen = $offen || ( $p >= $a && $q <= $b );
+		}
+		if ( ! $offen ) {
+			$stufe = 'zu';
+		} elseif ( $q <= $grenze ) {
+			$stufe = 'vorbei';
+		} else {
+			$frei = 0;
+			foreach ( $boote as $belegungen ) {
+				$frei += hypetech_buchung_kollidiert( $p, $q, $belegungen ) ? 0 : 1;
+			}
+			if ( 0 === $frei ) {
+				$stufe = 'voll';
+			} elseif ( $frei * 3 < $n || ( 1 === $frei && $n > 1 ) ) {
+				$stufe = 'knapp';
+			} else {
+				$stufe = 'frei';
+			}
+		}
+		$letzter = count( $abschnitte ) - 1;
+		if ( $letzter >= 0 && $abschnitte[ $letzter ]['stufe'] === $stufe ) {
+			$abschnitte[ $letzter ]['bis'] = $minute( $q );
+		} else {
+			$abschnitte[] = array( 'von' => $minute( $p ), 'bis' => $minute( $q ), 'stufe' => $stufe );
+		}
+	}
+	return array( 'von' => $minute( $tag_von ), 'bis' => $minute( $tag_bis ), 'abschnitte' => $abschnitte );
+}
+
+/**
  * Status jedes Tages eines Monats („Y-m“): zu (geschlossen), vorbei (Vergangenheit/außerhalb Vorlauf),
  * voll, knapp (< 1/3 der Start-Boot-Kombinationen frei) oder frei. Bei Slots zählt die kürzeste Dauer.
  *

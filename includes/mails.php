@@ -152,6 +152,7 @@ function hypetech_buchung_mail_werte( array $b, string $sprache, array $extra = 
 			'Name: ' . $b['name'],
 			$b['mail'] ? ( $en ? 'Email: ' : 'Mail: ' ) . $b['mail'] : '',
 			$b['telefon'] ? ( $en ? 'Phone: ' : 'Telefon: ' ) . $b['telefon'] : '',
+			hypetech_buchung_adresse_text( $b ) ? ( $en ? 'Address: ' : 'Anschrift: ' ) . hypetech_buchung_adresse_text( $b ) : '',
 		)
 	);
 	return $extra + array(

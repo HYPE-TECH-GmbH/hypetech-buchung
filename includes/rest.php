@@ -201,7 +201,19 @@ function hypetech_buchung_rest_katalog(): WP_REST_Response {
 	$typen     = $wpdb->get_results( 'SELECT t.id, t.standort_id, t.bild_id, t.daten, COUNT(b.id) AS boote FROM `' . hypetech_buchung_tabelle( 'bootstypen' ) . '` t JOIN `' . hypetech_buchung_tabelle( 'boote' ) . '` b ON b.typ_id = t.id AND b.aktiv = 1 WHERE t.aktiv = 1 GROUP BY t.id ORDER BY t.sortierung, t.id', ARRAY_A );
 	$tarife    = $wpdb->get_results( 'SELECT id, typ_id, daten FROM `' . hypetech_buchung_tabelle( 'tarife' ) . '` WHERE aktiv = 1 ORDER BY sortierung, id', ARRAY_A );
 	// phpcs:enable
-	$aus = array( 'standorte' => array(), 'bootstypen' => array(), 'token' => hypetech_buchung_zeit_token(), 'telefon_pflicht' => (bool) hypetech_buchung_einstellungen()['telefon_pflicht'] );
+	$einst = hypetech_buchung_einstellungen();
+	$agb   = (string) $einst['agb_url'];
+	if ( '' !== $agb && ! preg_match( '#^https?://#', $agb ) ) {
+		$agb = home_url( $agb );
+	}
+	$aus = array(
+		'standorte'       => array(),
+		'bootstypen'      => array(),
+		'token'           => hypetech_buchung_zeit_token(),
+		'telefon_pflicht' => (bool) $einst['telefon_pflicht'],
+		'adresse_pflicht' => (bool) $einst['adresse_pflicht'],
+		'agb_url'         => '' === $agb ? '' : esc_url_raw( $agb ),
+	);
 	foreach ( $standorte as $z ) {
 		$s                   = (array) json_decode( $z['daten'], true );
 		$aus['standorte'][] = array(
@@ -223,7 +235,7 @@ function hypetech_buchung_rest_katalog(): WP_REST_Response {
 			$tarif   = (array) json_decode( $tz['daten'], true );
 			$eintrag = array( 'id' => (int) $tz['id'], 'art' => $tarif['art'], 'name' => $tarif['name'] ?? '' );
 			if ( 'slot' === $tarif['art'] ) {
-				$eintrag += array( 'dauern' => $tarif['dauern'], 'raster' => $tarif['raster'] );
+				$eintrag += array( 'dauern' => $tarif['dauern'], 'raster' => $tarif['raster'], 'beliebt' => (int) ( $tarif['beliebt'] ?? 0 ) );
 			} elseif ( 'mehrtag' === $tarif['art'] ) {
 				$eintrag += array( 'tage_min' => $tarif['tage_min'], 'tage_max' => $tarif['tage_max'] );
 			}
@@ -277,7 +289,7 @@ function hypetech_buchung_rest_verfuegbarkeit( WP_REST_Request $r ): WP_REST_Res
 		return is_string( $tage ) ? hypetech_buchung_rest_fehler( $tage ) : new WP_REST_Response( array( 'monat' => $monat, 'tage' => $tage ) );
 	}
 	if ( hypetech_buchung_datum_gueltig( $datum ) ) {
-		$schluessel = "d|{$r['typ']}|{$r['tarif']}|{$datum}|" . intdiv( $jetzt, HYPETECH_BUCHUNG_CACHE_S );
+		$schluessel = "d2|{$r['typ']}|{$r['tarif']}|{$datum}|" . intdiv( $jetzt, HYPETECH_BUCHUNG_CACHE_S );
 		$angebote   = hypetech_buchung_cache(
 			$schluessel,
 			static function () use ( $r, $datum, $jetzt ) {
@@ -303,10 +315,11 @@ function hypetech_buchung_rest_verfuegbarkeit( WP_REST_Request $r ): WP_REST_Res
 						'preis' => hypetech_buchung_preis_ausgabe( hypetech_buchung_preis( $k['tarif'], $k['standort'], $a ) ),
 					);
 				}
-				return $aus;
+				// Tagesleiste für den Block: nur Stufen, keine Bootsanzahl.
+				return array( 'angebote' => $aus, 'belegung' => hypetech_buchung_tag_belegung( $k['standort'], $k['belegt'], $datum, $jetzt ) );
 			}
 		);
-		return is_string( $angebote ) ? hypetech_buchung_rest_fehler( $angebote ) : new WP_REST_Response( array( 'datum' => $datum, 'angebote' => $angebote ) );
+		return is_string( $angebote ) ? hypetech_buchung_rest_fehler( $angebote ) : new WP_REST_Response( array( 'datum' => $datum ) + $angebote );
 	}
 	return hypetech_buchung_rest_fehler( 'zeit', 400 );
 }
@@ -379,6 +392,10 @@ function hypetech_buchung_rest_anfrage( WP_REST_Request $r ): WP_REST_Response {
 		'name'      => (string) $r['name'],
 		'mail'      => $mail,
 		'telefon'   => (string) $r['telefon'],
+		'strasse'   => (string) $r['strasse'],
+		'plz'       => (string) $r['plz'],
+		'ort'       => (string) $r['ort'],
+		'agb'       => rest_sanitize_boolean( $r['agb'] ),
 		'anmerkung' => (string) $r['anmerkung'],
 		'sprache'   => (string) $r['sprache'],
 		'durch'     => 'kunde',
@@ -438,6 +455,7 @@ function hypetech_buchung_ansicht( array $b, bool $betreiber ): array {
 			'name'      => $b['name'],
 			'mail'      => $b['mail'],
 			'telefon'   => $b['telefon'],
+			'adresse'   => hypetech_buchung_adresse_text( $b ),
 			'anmerkung' => (string) $b['anmerkung'],
 			'aktionen'  => $aktionen,
 		);

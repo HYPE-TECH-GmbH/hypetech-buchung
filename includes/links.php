@@ -81,6 +81,7 @@ function hypetech_buchung_link_seite(): void {
 			$t( 'Name', 'Name' )          => $v['name'],
 			$t( 'Mail', 'Email' )         => $v['mail'],
 			$t( 'Telefon', 'Phone' )      => $v['telefon'],
+			$t( 'Anschrift', 'Address' )  => $v['adresse'] ?? '',
 			$t( 'Anmerkung', 'Note' )     => $v['anmerkung'],
 		);
 	}
