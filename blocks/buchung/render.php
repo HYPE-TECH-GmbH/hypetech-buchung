@@ -38,5 +38,5 @@ foreach ( $hypetech_b_daten as $hypetech_b_k => $hypetech_b_v ) {
 }
 ?>
 <div <?php echo $hypetech_b_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- oben escaped. ?>>
-	<p class="htb__ohne-js"><?php echo esc_html( $hypetech_b_t( $hypetech_b_du ? 'Die Online-Reservierung braucht JavaScript. Bitte aktiviere es oder melde dich direkt bei uns.' : 'Die Online-Reservierung braucht JavaScript. Bitte aktivieren Sie es oder nehmen Sie direkt Kontakt mit uns auf.', 'Online booking needs JavaScript. Please enable it or contact us directly.' ) ); ?></p>
+	<p class="htb__ohne-js"><?php echo esc_html( $hypetech_b_t( hypetech_buchung_begriff( $hypetech_b_du ? 'Die Online-Reservierung braucht JavaScript. Bitte aktiviere es oder melde dich direkt bei uns.' : 'Die Online-Reservierung braucht JavaScript. Bitte aktivieren Sie es oder nehmen Sie direkt Kontakt mit uns auf.' ), 'Online booking needs JavaScript. Please enable it or contact us directly.' ) ); ?></p>
 </div>

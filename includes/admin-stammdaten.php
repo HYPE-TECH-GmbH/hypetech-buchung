@@ -877,7 +877,8 @@ function hypetech_buchung_stamm_einstellungen( array $alt ): void {
 		<h2><?php esc_html_e( 'Formular und Datenschutz', 'hypetech-buchung' ); ?></h2>
 		<table class="form-table" role="presentation">
 			<?php
-			hypetech_buchung_feld( 'htb-anrede', __( 'Anrede auf der Website', 'hypetech-buchung' ), hypetech_buchung_auswahl( 'anrede', array( 'sie' => __( 'Sie', 'hypetech-buchung' ), 'du' => __( 'du', 'hypetech-buchung' ) ), $w( 'anrede' ) ), __( 'Wie der Buchungskalender die Besucher anspricht (nur Deutsch). Die Mailtexte ändern Sie unter „Mailtexte“.', 'hypetech-buchung' ) );
+			hypetech_buchung_feld( 'htb-anrede', __( 'Anrede auf der Website', 'hypetech-buchung' ), hypetech_buchung_auswahl( 'anrede', array( 'sie' => __( 'Sie', 'hypetech-buchung' ), 'du' => __( 'du', 'hypetech-buchung' ) ), $w( 'anrede' ) ), __( 'Wie Buchungskalender, Kundenmails und Linkseiten die Besucher ansprechen (nur Deutsch). Eigene Mailtexte unter „Mailtexte“ bleiben, wie sie sind.', 'hypetech-buchung' ) );
+			hypetech_buchung_feld( 'htb-begriff', __( 'Wortwahl', 'hypetech-buchung' ), hypetech_buchung_auswahl( 'begriff', array( 'reservieren' => __( '„reservieren“ (Jetzt reservieren, Reservierungsanfrage)', 'hypetech-buchung' ), 'buchen' => __( '„buchen“ (Jetzt buchen, Buchungsanfrage)', 'hypetech-buchung' ) ), $w( 'begriff' ) ), __( 'Passend zu den Texten Ihrer Website (nur Deutsch).', 'hypetech-buchung' ) );
 			hypetech_buchung_feld( 'htb-telefon_pflicht', __( 'Telefon', 'hypetech-buchung' ), hypetech_buchung_haken( 'telefon_pflicht', (bool) $w( 'telefon_pflicht' ), __( 'Telefonnummer ist im Buchungsformular Pflicht', 'hypetech-buchung' ) ) );
 			hypetech_buchung_feld( 'htb-adresse_pflicht', __( 'Anschrift', 'hypetech-buchung' ), hypetech_buchung_haken( 'adresse_pflicht', (bool) $w( 'adresse_pflicht' ), __( 'Straße, PLZ und Ort abfragen (Pflicht)', 'hypetech-buchung' ) ) );
 			hypetech_buchung_feld( 'htb-agb_url', __( 'AGB-Seite', 'hypetech-buchung' ), hypetech_buchung_eingabe( 'agb_url', $w( 'agb_url' ), 'text', array( 'placeholder' => '/agb/' ) ), __( 'Adresse Ihrer AGB, z. B. /agb/. Ist sie eingetragen, müssen Kunden die AGB per Häkchen akzeptieren. Leer = kein Häkchen.', 'hypetech-buchung' ) );
@@ -912,6 +913,7 @@ hypetech_buchung_admin_aktion(
 			'max_offen'       => max( 1, (int) ( $p['max_offen'] ?? 3 ) ),
 			'telefon_pflicht' => empty( $p['telefon_pflicht'] ) ? 0 : 1,
 			'anrede'          => 'du' === ( $p['anrede'] ?? '' ) ? 'du' : 'sie',
+			'begriff'         => 'buchen' === ( $p['begriff'] ?? '' ) ? 'buchen' : 'reservieren',
 			'adresse_pflicht' => empty( $p['adresse_pflicht'] ) ? 0 : 1,
 			'agb_url'         => hypetech_buchung_agb_url( (string) ( $p['agb_url'] ?? '' ) ),
 		);

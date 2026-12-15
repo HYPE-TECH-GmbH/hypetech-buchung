@@ -129,6 +129,7 @@ Claude baut die Erstbefüllung aus dem Briefing (wie Formulare, #29):
   "extras": [],
   "formular": { "telefon": false, "adresse": true, "agb": "/agb/" },
   "anrede": "sie",
+  "begriff": "reservieren",
   "fristen": { "bestaetigen_h": 24, "verfallen_h": 48, "storno_h": 24, "max_offen": 3 },
   "loeschen_monate": 12
 }

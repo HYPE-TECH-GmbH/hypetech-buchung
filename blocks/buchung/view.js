@@ -397,6 +397,21 @@
 					} );
 			} );
 		}
+		// Wortwahl „buchen“ (Einstellung begriff): dieselben Ersetzungen wie hypetech_buchung_begriff() in PHP.
+		function begriffBuchen( texte ) {
+			var aus = {};
+			Object.keys( texte ).forEach( function ( k ) {
+				var v = texte[ k ];
+				aus[ k ] = typeof v !== 'string' ? v : v
+					.replace( /Online-Reservierung/g, 'Online-Buchung' )
+					.replace( /Jetzt reservieren/g, 'Jetzt buchen' )
+					.replace( /Reservierungsanfrage/g, 'Buchungsanfrage' )
+					.replace( /Reservierung/g, 'Buchung' )
+					.replace( /reservieren/g, 'buchen' );
+			} );
+			return aus;
+		}
+
 		function du() {
 			return sprache === 'de' && kat && kat.anrede === 'du';
 		}
@@ -996,7 +1011,7 @@
 						x.dauer,
 						[
 							schild ? el( 'span', { class: 'htb__schild' + ( x.beliebt ? '' : ' htb__schild--best' ), text: schild } ) : null,
-							el( 'span', { class: 'htb__kachel-titel' }, [ dauerKurz( x.dauer ), el( 'span', { class: 'htb__punkt', 'aria-hidden': 'true', text: ' · ' } ), x.text ] ),
+							el( 'span', { class: 'htb__kachel-titel' }, [ el( 'span', { class: 'htb__nowrap', text: dauerKurz( x.dauer ) } ), el( 'span', { class: 'htb__punkt', 'aria-hidden': 'true', text: ' · ' } ), el( 'span', { class: 'htb__nowrap', text: x.text } ) ] ),
 							x.jeStunde !== null && x.dauer !== 60 ? el( 'span', { class: 'htb__kachel-zusatz', text: fuellen( T.proStunde, euro( Math.round( x.jeStunde ) ) ) } ) : null,
 							x.ersparnis > 0 ? el( 'span', { class: 'htb__ersparnis', text: fuellen( T.guenstiger, x.ersparnis ) } ) : null,
 							x.frei ? null : el( 'span', { class: 'htb__kachel-zusatz', text: T.nichtFrei } ),
@@ -1521,6 +1536,9 @@
 			return holen( 'katalog' ).then( function ( d ) {
 				kat = d;
 				T = du() ? Object.assign( {}, TEXTE.de, TEXTE.du ) : TEXTE[ sprache ];
+				if ( sprache === 'de' && d.begriff === 'buchen' ) {
+					T = begriffBuchen( T );
+				}
 				tokenZeit = Date.now();
 				var ort = parseInt( cfg.standort, 10 ) || 0;
 				var fest = parseInt( cfg.bootstyp, 10 ) || 0;

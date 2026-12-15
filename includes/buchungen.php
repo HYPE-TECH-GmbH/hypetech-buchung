@@ -27,7 +27,7 @@ const HYPETECH_BUCHUNG_SPERRE_S = 5;
 function hypetech_buchung_einstellungen(): array {
 	return wp_parse_args(
 		(array) get_option( 'hypetech_buchung_einstellungen', array() ),
-		array( 'bestaetigen_h' => 24, 'verfallen_h' => 48, 'storno_h' => 24, 'loeschen_monate' => 12, 'max_offen' => 3, 'telefon_pflicht' => 0, 'adresse_pflicht' => 0, 'agb_url' => '', 'anrede' => 'sie' )
+		array( 'bestaetigen_h' => 24, 'verfallen_h' => 48, 'storno_h' => 24, 'loeschen_monate' => 12, 'max_offen' => 3, 'telefon_pflicht' => 0, 'adresse_pflicht' => 0, 'agb_url' => '', 'anrede' => 'sie', 'begriff' => 'reservieren' )
 	);
 }
 

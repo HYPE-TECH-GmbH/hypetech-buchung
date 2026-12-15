@@ -212,6 +212,7 @@ function hypetech_buchung_rest_katalog(): WP_REST_Response {
 		'token'           => hypetech_buchung_zeit_token(),
 		'telefon_pflicht' => (bool) $einst['telefon_pflicht'],
 		'anrede'          => 'du' === $einst['anrede'] ? 'du' : 'sie',
+		'begriff'         => 'buchen' === $einst['begriff'] ? 'buchen' : 'reservieren',
 		'adresse_pflicht' => (bool) $einst['adresse_pflicht'],
 		'agb_url'         => '' === $agb ? '' : esc_url_raw( $agb ),
 	);

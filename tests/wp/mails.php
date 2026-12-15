@@ -149,6 +149,27 @@ pruefe( hypetech_buchung_per_kundentoken( $alt_token ), null, 'nach Anonymisieru
 $pro = wp_json_encode( $wpdb->get_results( "SELECT aktion, durch, info FROM `{$tp}`" ), JSON_UNESCAPED_UNICODE );
 pruefe( str_contains( $pro, 'example.org' ) || str_contains( $pro, 'Muster' ) || str_contains( $pro, 'früher' ), false, 'Protokoll ohne Personendaten' );
 
+// Anrede „du“ und Wortwahl „buchen“ (Einstellungen anrede, begriff).
+$einst_alt = get_option( 'hypetech_buchung_einstellungen' );
+update_option( 'hypetech_buchung_einstellungen', array_merge( (array) $einst_alt, array( 'anrede' => 'du', 'begriff' => 'buchen' ) ), false );
+list( $betreff, $text ) = hypetech_buchung_mail_vorlage( 'kunde.eingang', 'de' );
+pruefe( array( $betreff, str_contains( $text, 'Hallo {name}' ), str_contains( $text, 'deine Buchungsanfrage' ), (bool) preg_match( '/\b(Sie|Ihre?)\b|eservier/', $text ) ), array( 'Deine Anfrage {nummer} bei {firma}', true, true, false ), 'du + buchen: Eingangsmail' );
+$sie = array();
+foreach ( hypetech_buchung_mail_vorlagen() as $v => $sprachen ) {
+	if ( str_starts_with( $v, 'kunde.' ) && preg_match( '/\b(Sie|Ihre?n?|Ihnen)\b/', implode( ' ', hypetech_buchung_mail_vorlage( $v, 'de' ) ) ) ) {
+		$sie[] = $v;
+	}
+}
+pruefe( $sie, array(), 'du: keine Kundenmail mit „Sie“' );
+pruefe( str_contains( hypetech_buchung_mail_vorlage( 'kunde.eingang', 'en' )[1], 'thank you' ), true, 'du: englische Mail unverändert' );
+pruefe( str_contains( hypetech_buchung_mail_vorlage( 'betreiber.neu', 'de' )[1], 'Neue Buchungsanfrage' ), true, 'buchen: Betreibermail' );
+$mails_alt = get_option( 'hypetech_buchung_mails', array() );
+update_option( 'hypetech_buchung_mails', array( 'kunde.eingang' => array( 'de' => array( '', 'Eigener Text, Reservierung' ) ) ), false );
+pruefe( hypetech_buchung_mail_vorlage( 'kunde.eingang', 'de' )[1], 'Eigener Text, Reservierung', 'eigener Mailtext bleibt unverändert' );
+update_option( 'hypetech_buchung_mails', $mails_alt, false );
+update_option( 'hypetech_buchung_einstellungen', $einst_alt, false );
+pruefe( hypetech_buchung_mail_vorlage( 'kunde.eingang', 'de' )[0], 'Ihre Anfrage {nummer} bei {firma}', 'Standard: Sie' );
+
 // Aufräumen.
 $wpdb->query( "DELETE FROM `{$tb}`" );
 $wpdb->query( "DELETE FROM `{$tp}`" );
