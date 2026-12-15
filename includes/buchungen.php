@@ -27,8 +27,30 @@ const HYPETECH_BUCHUNG_SPERRE_S = 5;
 function hypetech_buchung_einstellungen(): array {
 	return wp_parse_args(
 		(array) get_option( 'hypetech_buchung_einstellungen', array() ),
-		array( 'bestaetigen_h' => 24, 'verfallen_h' => 48, 'storno_h' => 24, 'loeschen_monate' => 12, 'max_offen' => 3, 'telefon_pflicht' => 0 )
+		array( 'bestaetigen_h' => 24, 'verfallen_h' => 48, 'storno_h' => 24, 'loeschen_monate' => 12, 'max_offen' => 3, 'telefon_pflicht' => 0, 'adresse_pflicht' => 0, 'agb_url' => '' )
 	);
+}
+
+/**
+ * AGB-Adresse aus Backend oder site.json: relativer Pfad („/agb/“) oder http(s)-URL, sonst leer.
+ */
+function hypetech_buchung_agb_url( string $wert ): string {
+	$wert = trim( $wert );
+	if ( '' === $wert ) {
+		return '';
+	}
+	if ( preg_match( '#^https?://#i', $wert ) ) {
+		return esc_url_raw( $wert );
+	}
+	return '/' . ltrim( sanitize_text_field( $wert ), '/' );
+}
+
+/**
+ * Anschrift einer Buchung als eine Zeile („Seestraße 1, 78462 Konstanz“), leer wenn nicht angegeben.
+ */
+function hypetech_buchung_adresse_text( array $b ): string {
+	$ort = trim( ( $b['plz'] ?? '' ) . ' ' . ( $b['ort'] ?? '' ) );
+	return implode( ', ', array_filter( array( trim( (string) ( $b['strasse'] ?? '' ) ), $ort ) ) );
 }
 
 /**
@@ -46,6 +68,8 @@ function hypetech_buchung_fehler( string $code ): WP_Error {
 		'personen'   => __( 'So viele Personen sind auf diesem Boot nicht erlaubt.', 'hypetech-buchung' ),
 		'kontakt'    => __( 'Bitte Name und eine gültige Mailadresse angeben.', 'hypetech-buchung' ),
 		'telefon'    => __( 'Bitte eine Telefonnummer angeben.', 'hypetech-buchung' ),
+		'adresse'    => __( 'Bitte Straße, PLZ und Ort angeben.', 'hypetech-buchung' ),
+		'agb'        => __( 'Bitte bestätigen Sie, dass Sie die AGB akzeptieren.', 'hypetech-buchung' ),
 		'sperre'     => __( 'Gerade wird viel gebucht. Bitte in einem Moment noch einmal versuchen.', 'hypetech-buchung' ),
 		'speichern'  => __( 'Die Buchung konnte nicht gespeichert werden.', 'hypetech-buchung' ),
 		'unbekannt'  => __( 'Buchung nicht gefunden.', 'hypetech-buchung' ),
@@ -181,7 +205,8 @@ function hypetech_buchung_kandidat_finden( array $standort, array $tarif, array 
 /**
  * Buchung anlegen.
  *
- * @param array $e typ, tarif, start+dauer bzw. von+bis, personen, name, mail, telefon, anmerkung, sprache,
+ * @param array $e typ, tarif, start+dauer bzw. von+bis, personen, name, mail, telefon, strasse, plz, ort,
+ *                 agb (true = AGB akzeptiert), anmerkung, sprache,
  *                 durch ('kunde' oder 'nutzer:<ID>'), quelle ('web'|'backend'),
  *                 nur Betreiber: boot (festes Boot), status ('angefragt'|'bestaetigt'), vorlauf (false = ohne Vorlauf).
  * @return array{id:int,nummer:string,token:string,boot:int,preis:?int}|WP_Error
@@ -204,6 +229,18 @@ function hypetech_buchung_anlegen( array $e ) {
 	}
 	if ( ! $betreiber && hypetech_buchung_einstellungen()['telefon_pflicht'] && '' === trim( (string) ( $e['telefon'] ?? '' ) ) ) {
 		return hypetech_buchung_fehler( 'telefon' );
+	}
+	$adresse = array(
+		'strasse' => mb_substr( sanitize_text_field( (string) ( $e['strasse'] ?? '' ) ), 0, 190 ),
+		'plz'     => mb_substr( sanitize_text_field( (string) ( $e['plz'] ?? '' ) ), 0, 16 ),
+		'ort'     => mb_substr( sanitize_text_field( (string) ( $e['ort'] ?? '' ) ), 0, 190 ),
+	);
+	if ( ! $betreiber && hypetech_buchung_einstellungen()['adresse_pflicht'] && in_array( '', array_map( 'trim', $adresse ), true ) ) {
+		return hypetech_buchung_fehler( 'adresse' );
+	}
+	$agb = ! empty( $e['agb'] );
+	if ( ! $betreiber && '' !== (string) hypetech_buchung_einstellungen()['agb_url'] && ! $agb ) {
+		return hypetech_buchung_fehler( 'agb' );
 	}
 	$personen = (int) ( $e['personen'] ?? 1 );
 	if ( $personen < 1 || $personen > $typ['personen_max'] ) {
@@ -257,6 +294,10 @@ function hypetech_buchung_anlegen( array $e ) {
 			'name'        => $name,
 			'mail'        => $mail,
 			'telefon'     => mb_substr( sanitize_text_field( (string) ( $e['telefon'] ?? '' ) ), 0, 64 ),
+			'strasse'     => $adresse['strasse'],
+			'plz'         => $adresse['plz'],
+			'ort'         => $adresse['ort'],
+			'agb'         => $agb ? $jetzt : 0,
 			'anmerkung'   => mb_substr( sanitize_textarea_field( (string) ( $e['anmerkung'] ?? '' ) ), 0, 2000 ),
 			'sprache'     => substr( sanitize_key( (string) ( $e['sprache'] ?? '' ) ), 0, 10 ),
 			'token_hash'  => $geheimnis,

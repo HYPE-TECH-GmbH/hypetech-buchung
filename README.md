@@ -9,7 +9,7 @@ Stand: Stufe 1 in Arbeit (Plan: [`docs/plans/2026-12-14-stufe-1.md`](docs/plans/
 | Datei | Aufgabe |
 |---|---|
 | `includes/engine/` | Verfügbarkeit, Preise und Ablauf ohne WordPress (Öffnungszeiten, Feiertage, Kandidaten, Puffer, Zuteilung, Preise, Status-Übergänge, Tokens, Stammdaten ↔ Formular, Zeitleiste) |
-| `blocks/buchung/` + `includes/block.php` | Block `hypetech/buchung` (Plain-JS): Datum → Uhrzeit/Dauer → Kontakt → Prüfen → Anfrage |
+| `blocks/buchung/` + `includes/block.php` | Block `hypetech/buchung` (Plain-JS): eine Seite mit Karten – Tag → Dauer (Preis je Stunde, Ersparnis, „Beliebt“/„Bestpreis“, Hinweis auf längere Dauer) → Startzeit → Belegung als Leiste → Ihre Daten → „Jetzt reservieren“ |
 | `includes/rest.php` | REST `hypetech-buchung/v1`: Katalog, Verfügbarkeit, Preis, Anfrage, Kunden-/Betreiberlinks |
 | `includes/mails.php` | Mailvorlagen DE/EN, Versand, Kalenderdatei |
 | `includes/links.php` | Seiten hinter den Mail-Links (ansehen, stornieren, bestätigen, ablehnen) |

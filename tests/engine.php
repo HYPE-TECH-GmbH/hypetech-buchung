@@ -176,6 +176,18 @@ gleich( $monat['2026-07-02'], 'voll', 'Monat: voll' );
 $monat = hypetech_buchung_monat_status( $standort, $typ, $slot, $boote, '2026-06', $jetzt );
 gleich( array( $monat['2026-06-14'], $monat['2026-06-15'] ), array( 'vorbei', 'frei' ), 'Monat: Vergangenheit' );
 
+// --- Tagesleiste ohne Bootsanzahl -----------------------------------------------------------------
+$leiste = static fn( array $b ) => array_map( static fn( $x ) => sprintf( '%s-%s %s', hypetech_buchung_uhrzeit( $x['von'] ), hypetech_buchung_uhrzeit( $x['bis'] ), $x['stufe'] ), $b['abschnitte'] );
+$bel    = hypetech_buchung_tag_belegung( $standort, $boote, '2026-07-01', $jetzt );
+gleich( array( $bel['von'], $bel['bis'], $leiste( $bel ) ), array( 540, 1140, array( '09:00-19:00 frei' ) ), 'Leiste: 3 von 4 frei bleibt frei, Abschnitte zusammengefasst' );
+gleich( $leiste( hypetech_buchung_tag_belegung( $standort, $fast, '2026-07-02', $jetzt ) ), array( '09:00-19:00 knapp' ), 'Leiste: nur noch ein Boot = knapp' );
+$zwei = array(
+	1 => array( array( $t( '2026-07-01', '12:00' ), $t( '2026-07-01', '14:00' ) ) ),
+	2 => array( array( $t( '2026-07-01', '12:30' ), $t( '2026-07-01', '15:15' ) ) ),
+);
+gleich( $leiste( hypetech_buchung_tag_belegung( $standort, $zwei, '2026-07-01', $t( '2026-07-01', '08:00' ) ) ), array( '09:00-10:00 vorbei', '10:00-12:00 frei', '12:00-12:30 knapp', '12:30-14:00 voll', '14:00-15:15 knapp', '15:15-19:00 frei' ), 'Leiste: vorbei (Vorlauf), frei, knapp, voll' );
+gleich( hypetech_buchung_tag_belegung( $standort, $zwei, '2026-07-20', $jetzt )['abschnitte'], array(), 'Leiste: geschlossener Tag leer' );
+
 // --- Ablauf: Status, Nummern, Tokens ------------------------------------------------------------
 $b0 = array( 'status' => 'angefragt', 'start' => 100000, 'ende' => 107200 );
 $b1 = array( 'status' => 'bestaetigt' ) + $b0;
@@ -236,6 +248,11 @@ foreach ( array( 'Standort' => array( $standort, 'standort' ), 'Bootstyp' => arr
 	gleich( $neu, $norm, "Kurzform hin und zurück: {$titel}" );
 }
 gleich( hypetech_buchung_standort_kurzform( $standort )['oeffnungszeiten']['mo'], '09:00-19:00', 'Kurzform: Öffnung als Text' );
+$h  = array();
+$tb = hypetech_buchung_tarif_normalisieren( array( 'art' => 'slot', 'dauern' => array( 2, 3, 4 ), 'preise' => array( 'stunde' => 50 ), 'beliebt' => 4 ), $h );
+gleich( array( $tb['beliebt'], hypetech_buchung_tarif_kurzform( $tb )['beliebt'], $h ), array( 240, 4, array() ), 'Tarif: beliebt in Minuten, Kurzform in Stunden' );
+$tb = hypetech_buchung_tarif_normalisieren( array( 'art' => 'slot', 'dauern' => array( 2, 3 ), 'preise' => array( 'stunde' => 50 ), 'beliebt' => 5 ), $h );
+gleich( array( $tb['beliebt'], count( $h ), isset( hypetech_buchung_tarif_kurzform( $tb )['beliebt'] ) ), array( 0, 1, false ), 'Tarif: beliebt außerhalb der Dauern ignoriert mit Hinweis' );
 gleich( hypetech_buchung_tarif_kurzform( $slot )['preise']['staffel'], array( '2' => 180, '3' => 265, '4' => 350 ), 'Kurzform: Staffel in Stunden/Euro' );
 gleich( hypetech_buchung_zeilen_lesen( "2 = 180\n\nkaputt\n 3=250,50 \n= 9" ), array( '2' => '180', '3' => '250,50' ), 'Zeilen lesen' );
 gleich( hypetech_buchung_zeilen_text( array( '2' => 180, '1.5' => 12.5 ) ), "2 = 180\n1.5 = 12,5", 'Zeilen schreiben' );

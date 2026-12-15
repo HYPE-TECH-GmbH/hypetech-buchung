@@ -628,6 +628,7 @@ function hypetech_buchung_stamm_form_tarife( $id, array $alt ): void {
 				<?php
 				hypetech_buchung_feld( 'htb-dauern', __( 'Dauern', 'hypetech-buchung' ), hypetech_buchung_eingabe( 'dauern', $w( 'dauern', implode( ', ', (array) ( $k['dauern'] ?? array( 2, 3, 4 ) ) ) ) ) . ' ' . esc_html__( 'Stunden', 'hypetech-buchung' ), __( 'Mit Komma getrennt, z. B. 2, 3, 4, 5, 6, 7, 8 (auch 1,5 als 1.5).', 'hypetech-buchung' ) );
 				hypetech_buchung_feld( 'htb-raster', __( 'Startzeiten alle', 'hypetech-buchung' ), hypetech_buchung_auswahl( 'raster', array( 15 => '15 min', 30 => '30 min', 60 => '60 min (volle Stunde)' ), $w( 'raster', $k['raster'] ?? 60 ) ) );
+				hypetech_buchung_feld( 'htb-beliebt', __( 'Schild „Beliebt“ bei', 'hypetech-buchung' ), hypetech_buchung_eingabe( 'beliebt', $w( 'beliebt', $k['beliebt'] ?? '' ), 'text', array( 'class' => 'small-text', 'placeholder' => '4' ) ) . ' ' . esc_html__( 'Stunden', 'hypetech-buchung' ), __( 'Optional. Eine der Dauern, die auf der Website als „Beliebt“ markiert wird. „Bestpreis“ setzt das System selbst (günstigster Stundenpreis).', 'hypetech-buchung' ) );
 				?>
 			</tbody>
 			<tbody class="htb-nur-art" data-art="halbtag">
@@ -718,6 +719,7 @@ function hypetech_buchung_stamm_speichern_tarife( $id, array $p ): ?int {
 			// „2, 3, 4“ – Komma trennt, halbe Stunden als 1.5.
 			$e['dauern'] = preg_split( '/[\s,;]+/', trim( (string) ( $p['dauern'] ?? '' ) ), -1, PREG_SPLIT_NO_EMPTY );
 			$e['raster'] = (int) ( $p['raster'] ?? 60 );
+			$e['beliebt'] = trim( (string) ( $p['beliebt'] ?? '' ) );
 			break;
 		case 'halbtag':
 			$e['bloecke'] = (string) ( $p['bloecke'] ?? '' );
@@ -876,7 +878,9 @@ function hypetech_buchung_stamm_einstellungen( array $alt ): void {
 		<table class="form-table" role="presentation">
 			<?php
 			hypetech_buchung_feld( 'htb-telefon_pflicht', __( 'Telefon', 'hypetech-buchung' ), hypetech_buchung_haken( 'telefon_pflicht', (bool) $w( 'telefon_pflicht' ), __( 'Telefonnummer ist im Buchungsformular Pflicht', 'hypetech-buchung' ) ) );
-			hypetech_buchung_feld( 'htb-loeschen_monate', __( 'Kontaktdaten löschen nach', 'hypetech-buchung' ), hypetech_buchung_eingabe( 'loeschen_monate', $w( 'loeschen_monate' ), 'number', array( 'min' => 1 ) ) . ' ' . esc_html__( 'Monaten nach dem Termin', 'hypetech-buchung' ), __( 'Name, Mail, Telefon und Anmerkung werden entfernt; die Buchung bleibt für die Statistik.', 'hypetech-buchung' ) );
+			hypetech_buchung_feld( 'htb-adresse_pflicht', __( 'Anschrift', 'hypetech-buchung' ), hypetech_buchung_haken( 'adresse_pflicht', (bool) $w( 'adresse_pflicht' ), __( 'Straße, PLZ und Ort abfragen (Pflicht)', 'hypetech-buchung' ) ) );
+			hypetech_buchung_feld( 'htb-agb_url', __( 'AGB-Seite', 'hypetech-buchung' ), hypetech_buchung_eingabe( 'agb_url', $w( 'agb_url' ), 'text', array( 'placeholder' => '/agb/' ) ), __( 'Adresse Ihrer AGB, z. B. /agb/. Ist sie eingetragen, müssen Kunden die AGB per Häkchen akzeptieren. Leer = kein Häkchen.', 'hypetech-buchung' ) );
+			hypetech_buchung_feld( 'htb-loeschen_monate', __( 'Kontaktdaten löschen nach', 'hypetech-buchung' ), hypetech_buchung_eingabe( 'loeschen_monate', $w( 'loeschen_monate' ), 'number', array( 'min' => 1 ) ) . ' ' . esc_html__( 'Monaten nach dem Termin', 'hypetech-buchung' ), __( 'Name, Mail, Telefon, Anschrift und Anmerkung werden entfernt; die Buchung bleibt für die Statistik.', 'hypetech-buchung' ) );
 			if ( current_user_can( 'manage_options' ) ) {
 				hypetech_buchung_feld( 'htb-kunde_stammdaten', __( 'Zugang Kunde', 'hypetech-buchung' ), hypetech_buchung_haken( 'kunde_stammdaten', (bool) get_option( 'hypetech_buchung_kunde_stammdaten', 1 ), __( 'Der Kundenzugang darf Boote, Preise und Einstellungen ändern', 'hypetech-buchung' ) ) );
 			}
@@ -906,6 +910,8 @@ hypetech_buchung_admin_aktion(
 			'loeschen_monate' => max( 1, (int) ( $p['loeschen_monate'] ?? 12 ) ),
 			'max_offen'       => max( 1, (int) ( $p['max_offen'] ?? 3 ) ),
 			'telefon_pflicht' => empty( $p['telefon_pflicht'] ) ? 0 : 1,
+			'adresse_pflicht' => empty( $p['adresse_pflicht'] ) ? 0 : 1,
+			'agb_url'         => hypetech_buchung_agb_url( (string) ( $p['agb_url'] ?? '' ) ),
 		);
 		update_option( 'hypetech_buchung_einstellungen', $e, false );
 		if ( current_user_can( 'manage_options' ) ) {

@@ -304,6 +304,10 @@ function hypetech_buchung_seite_detail( int $id ): void {
 						<tr><th scope="row"><?php esc_html_e( 'Name', 'hypetech-buchung' ); ?></th><td><?php echo esc_html( $b['name'] ); ?></td></tr>
 						<tr><th scope="row"><?php esc_html_e( 'Mail', 'hypetech-buchung' ); ?></th><td><?php echo $b['mail'] ? '<a href="mailto:' . esc_attr( $b['mail'] ) . '?subject=' . rawurlencode( $b['nummer'] ) . '">' . esc_html( $b['mail'] ) . '</a>' : '–'; ?></td></tr>
 						<tr><th scope="row"><?php esc_html_e( 'Telefon', 'hypetech-buchung' ); ?></th><td><?php echo $b['telefon'] ? '<a href="tel:' . esc_attr( preg_replace( '/[^0-9+]/', '', $b['telefon'] ) ) . '">' . esc_html( $b['telefon'] ) . '</a>' : '–'; ?></td></tr>
+						<tr><th scope="row"><?php esc_html_e( 'Anschrift', 'hypetech-buchung' ); ?></th><td><?php echo esc_html( hypetech_buchung_adresse_text( $b ) ? hypetech_buchung_adresse_text( $b ) : '–' ); ?></td></tr>
+						<?php if ( (int) $b['agb'] ) : ?>
+							<tr><th scope="row"><?php esc_html_e( 'AGB', 'hypetech-buchung' ); ?></th><td><?php echo esc_html( sprintf( /* translators: %s: Zeitpunkt */ __( 'akzeptiert am %s', 'hypetech-buchung' ), hypetech_buchung_kurzzeit( (int) $b['agb'], hypetech_buchung_admin_tz( $b['standort_id'] ) ) ) ); ?></td></tr>
+						<?php endif; ?>
 						<tr><th scope="row"><?php esc_html_e( 'Sprache', 'hypetech-buchung' ); ?></th><td><?php echo esc_html( 'en' === hypetech_buchung_sprache( $b['sprache'] ) ? 'English' : 'Deutsch' ); ?></td></tr>
 						<tr><th scope="row"><?php esc_html_e( 'Anmerkung', 'hypetech-buchung' ); ?></th><td><?php echo $b['anmerkung'] ? nl2br( esc_html( $b['anmerkung'] ) ) : '–'; ?></td></tr>
 					</table>
@@ -575,7 +579,7 @@ add_action(
 		header( 'Content-Disposition: attachment; filename="buchungen-' . gmdate( 'Y-m-d' ) . '.csv"' );
 		$aus = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		fwrite( $aus, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		fputcsv( $aus, array( 'Nummer', 'Status', 'Beginn', 'Ende', 'Standort', 'Bootstyp', 'Boot', 'Personen', 'Name', 'Mail', 'Telefon', 'Anmerkung', 'Richtpreis', 'Quelle', 'Eingang' ), ';' );
+		fputcsv( $aus, array( 'Nummer', 'Status', 'Beginn', 'Ende', 'Standort', 'Bootstyp', 'Boot', 'Personen', 'Name', 'Mail', 'Telefon', 'Straße', 'PLZ', 'Ort', 'Anmerkung', 'Richtpreis', 'Quelle', 'Eingang' ), ';' );
 		foreach ( $zeilen as $b ) {
 			$tz = hypetech_buchung_admin_tz( $b['standort_id'] );
 			list( $typ, $boot ) = hypetech_buchung_admin_boot_text( $b );
@@ -595,6 +599,9 @@ add_action(
 						$b['name'],
 						$b['mail'],
 						$b['telefon'],
+						$b['strasse'],
+						$b['plz'],
+						$b['ort'],
 						(string) $b['anmerkung'],
 						null === $b['preis'] ? '' : number_format( $b['preis'] / 100, 2, ',', '' ),
 						'web' === $b['quelle'] ? 'Website' : 'von Hand',

@@ -87,7 +87,7 @@ function hypetech_buchung_anonymisieren( int $id ): bool {
 	global $wpdb;
 	$ok = $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		hypetech_buchung_tabelle( 'buchungen' ),
-		array( 'name' => '', 'mail' => '', 'telefon' => '', 'anmerkung' => '', 'token_hash' => '', 'anonymisiert' => time() ),
+		array( 'name' => '', 'mail' => '', 'telefon' => '', 'strasse' => '', 'plz' => '', 'ort' => '', 'anmerkung' => '', 'token_hash' => '', 'anonymisiert' => time() ),
 		array( 'id' => $id, 'anonymisiert' => 0 )
 	);
 	if ( 1 === $ok ) {

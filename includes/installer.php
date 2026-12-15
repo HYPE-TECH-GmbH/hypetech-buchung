@@ -14,7 +14,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Schema-Version. Erhöhen, wenn sich hypetech_buchung_schema() ändert. */
-const HYPETECH_BUCHUNG_DB_VERSION = 2;
+const HYPETECH_BUCHUNG_DB_VERSION = 3;
 
 /** Statuswerte einer Buchung. „angefragt“ und „bestaetigt“ belegen das Boot. */
 const HYPETECH_BUCHUNG_STATUS         = array( 'angefragt', 'bestaetigt', 'abgelehnt', 'verfallen', 'storniert', 'abgesagt', 'erledigt' );
@@ -128,6 +128,10 @@ function hypetech_buchung_schema(): array {
   name varchar(190) NOT NULL DEFAULT '',
   mail varchar(190) NOT NULL DEFAULT '',
   telefon varchar(64) NOT NULL DEFAULT '',
+  strasse varchar(190) NOT NULL DEFAULT '',
+  plz varchar(16) NOT NULL DEFAULT '',
+  ort varchar(190) NOT NULL DEFAULT '',
+  agb bigint(20) NOT NULL DEFAULT 0,
   anmerkung text NULL,
   sprache varchar(10) NOT NULL DEFAULT '',
   token_hash char(64) NOT NULL DEFAULT '',

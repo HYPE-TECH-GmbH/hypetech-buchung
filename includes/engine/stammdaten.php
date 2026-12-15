@@ -184,7 +184,8 @@ function hypetech_buchung_preise_normalisieren( array $p, string $art, string $w
 /**
  * Tarif normalisieren.
  *
- * slot:    dauern [Stunden] oder dauer {min,max,schritt} (Standard: kleinste Staffel bis 8 h), raster (Minuten, Standard 60)
+ * slot:    dauern [Stunden] oder dauer {min,max,schritt} (Standard: kleinste Staffel bis 8 h), raster (Minuten, Standard 60),
+ *          beliebt (Stunden, optional: Dauer mit Schild „Beliebt“ im Block)
  * halbtag: bloecke ["09:00-13:30","14:00-18:30"]
  * tag:     zeit "09:00-18:30" (leer = ganze Öffnungszeit)
  * mehrtag: abholung "09:00", rueckgabe "18:00", tage_min, tage_max
@@ -229,6 +230,12 @@ function hypetech_buchung_tarif_normalisieren( array $e, array &$hinweise = arra
 			}
 			$tarif['dauern'] = $dauern;
 			$tarif['raster'] = max( 5, (int) ( $e['raster'] ?? 60 ) );
+			// „Beliebt“-Schild im Block: eine der angebotenen Dauern, sonst keins.
+			$beliebt          = hypetech_buchung_stunden_minuten( $e['beliebt'] ?? 0 );
+			$tarif['beliebt'] = $beliebt && in_array( $beliebt, $dauern, true ) ? $beliebt : 0;
+			if ( ! empty( $e['beliebt'] ) && ! $tarif['beliebt'] ) {
+				$hinweise[] = "{$wo}: „beliebt“ ist keine der Dauern – ignoriert.";
+			}
 			break;
 		case 'halbtag':
 			$tarif['bloecke'] = hypetech_buchung_fenster_liste( $e['bloecke'] ?? array() );
