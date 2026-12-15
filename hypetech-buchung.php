@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       HYPE:TECH Buchung
  * Description:       Reservierungssystem für Verleih-Betriebe: Standorte, Boote, Tarife, Anfragen mit Bestätigung, Mails und Google-Kalender.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.6
  * Requires PHP:      8.2
  * Requires Plugins:  hypetech-core
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const HYPETECH_BUCHUNG_VERSION = '0.1.0';
+const HYPETECH_BUCHUNG_VERSION = '0.1.1';
 define( 'HYPETECH_BUCHUNG_FILE', __FILE__ );
 define( 'HYPETECH_BUCHUNG_DIR', __DIR__ );
 
