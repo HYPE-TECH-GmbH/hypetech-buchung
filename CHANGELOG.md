@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.1.2
+- Import: Einstellungen, die eine neuere Version hinzugefügt hat (z. B. `begriff`), werden aus `site.json` ergänzt, auch wenn schon Einstellungen gespeichert sind; vorhandene Werte bleiben unverändert. Der Import meldet „Einstellungen ergänzt: …“.
+
 ## 0.1.1
 - Kundenmails und Linkseiten in Du-Form, wenn `anrede = du` (eigene Mailtexte aus dem Backend bleiben).
 - Wortwahl „buchen“ statt „reservieren“ als Einstellung (`begriff`, aus `site.json → buchung → begriff` und im Backend).

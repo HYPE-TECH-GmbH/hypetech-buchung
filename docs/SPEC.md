@@ -135,7 +135,7 @@ Claude baut die Erstbefüllung aus dem Briefing (wie Formulare, #29):
 }
 ```
 
-Der Import legt Stammdaten nur an, wenn sie fehlen (Schlüssel `schluessel`); danach pflegt der Kunde sie im Backend, ein erneuter Import überschreibt nichts.
+Der Import legt Stammdaten nur an, wenn sie fehlen (Schlüssel `schluessel`); danach pflegt der Kunde sie im Backend, ein erneuter Import überschreibt nichts. Ausnahme: Einstellungen, die eine neuere Plugin-Version hinzugefügt hat und die auf der Website noch nie gespeichert wurden, ergänzt er aus `site.json`.
 
 ## 11. Datenschutz
 
