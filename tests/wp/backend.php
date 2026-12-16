@@ -140,6 +140,18 @@ pruefe( $k['telefon_pflicht'] ?? null, true, 'Katalog meldet Telefon-Pflicht' );
 false === $e_alt ? delete_option( 'hypetech_buchung_einstellungen' ) : update_option( 'hypetech_buchung_einstellungen', $e_alt );
 $post();
 
+// --- Import: neue Einstellungen ergänzen, bestehende behalten -------------------------------------
+$e_alt = get_option( 'hypetech_buchung_einstellungen' );
+update_option( 'hypetech_buchung_einstellungen', array( 'anrede' => 'du', 'telefon_pflicht' => 1 ), false );
+$imp = hypetech_buchung_import_daten( array( 'anrede' => 'sie', 'begriff' => 'buchen' ), false );
+$e   = get_option( 'hypetech_buchung_einstellungen' );
+pruefe( array( $e['anrede'], $e['telefon_pflicht'], $e['begriff'] ?? null, str_contains( implode( ' ', $imp['hinweise'] ), 'begriff' ) ), array( 'du', 1, 'buchen', true ), 'Import ergänzt fehlende Einstellung, behält bestehende' );
+hypetech_buchung_import_daten( array( 'begriff' => 'reservieren' ), false );
+pruefe( get_option( 'hypetech_buchung_einstellungen' )['begriff'], 'buchen', 'Import überschreibt vorhandene Einstellung nicht' );
+hypetech_buchung_import_daten( array( 'begriff' => 'reservieren' ), true );
+pruefe( get_option( 'hypetech_buchung_einstellungen' )['begriff'], 'reservieren', 'Import mit Überschreiben setzt sie' );
+false === $e_alt ? delete_option( 'hypetech_buchung_einstellungen' ) : update_option( 'hypetech_buchung_einstellungen', $e_alt, false );
+
 // --- Liste, Filter, CSV --------------------------------------------------------------------------
 list( $zeilen, $anzahl ) = hypetech_buchung_admin_abfrage( hypetech_buchung_admin_filter( array( 'zeit' => 'alle', 's' => 'Backend Test' ) ) );
 pruefe( array( $zeilen[0]['status'] ?? '', $anzahl ), array( 'angefragt', 4 ), 'Liste: offene Anfragen zuerst' );

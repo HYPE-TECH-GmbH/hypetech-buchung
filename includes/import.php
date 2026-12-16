@@ -192,8 +192,19 @@ function hypetech_buchung_import_daten( array $b, bool $ueberschreiben ): array 
 		'adresse_pflicht' => empty( $b['formular']['adresse'] ) ? 0 : 1,
 		'agb_url'         => hypetech_buchung_agb_url( (string) ( $b['formular']['agb'] ?? '' ) ),
 	);
-	if ( $ueberschreiben || false === get_option( 'hypetech_buchung_einstellungen' ) ) {
+	$gespeichert = get_option( 'hypetech_buchung_einstellungen' );
+	if ( $ueberschreiben || ! is_array( $gespeichert ) ) {
 		update_option( 'hypetech_buchung_einstellungen', $einstellung, false );
+		$zaehle( 'Einstellungen', false === $gespeichert ? 'neu' : 'aktualisiert' );
+	} else {
+		// Bestehende Werte (ggf. im Backend geändert) bleiben; nur Einstellungen, die eine neuere Version
+		// hinzugefügt hat und die noch nie gespeichert wurden, kommen aus site.json dazu.
+		$fehlend = array_diff_key( $einstellung, $gespeichert );
+		if ( $fehlend ) {
+			update_option( 'hypetech_buchung_einstellungen', $gespeichert + $fehlend, false );
+			$hinweise[] = 'Einstellungen ergänzt: ' . implode( ', ', array_keys( $fehlend ) ) . '.';
+		}
+		$zaehle( 'Einstellungen', $fehlend ? 'aktualisiert' : 'unveraendert' );
 	}
 
 	$zeilen = array();
